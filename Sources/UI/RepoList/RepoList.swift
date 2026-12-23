@@ -7,8 +7,8 @@ struct RepoList: View {
     var body: some View {
         ScrollView {
             LazyVStack(spacing: 2) {
-                ForEach(Array(repos.enumerated()), id: \.element.id) { index, repo in
-                    RepoRow(rank: index + 1, repo: repo) { onOpen(repo) }
+                ForEach(repos) { repo in
+                    RepoRow(repo: repo) { onOpen(repo) }
                 }
             }
             .padding(.horizontal, 14)
