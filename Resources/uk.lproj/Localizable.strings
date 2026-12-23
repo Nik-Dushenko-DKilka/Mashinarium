@@ -1,2 +1,9 @@
+/* Sidebar */
+"sidebar.discover" = "Огляд";
+"sidebar.search" = "Пошук";
+"sidebar.saved" = "Збережене";
+"sidebar.settings" = "Налаштування";
+"sidebar.userPlaceholder" = "Імʼя користувача";
+
 /* Menu bar */
 "menu.quit" = "Завершити Mashinarium";
