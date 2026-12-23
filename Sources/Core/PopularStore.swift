@@ -58,7 +58,7 @@ final class PopularStore: ObservableObject {
                 let known = Set(repos.map(\.id))
                 repos += loaded.filter { !known.contains($0.id) }
                 page = next
-                hasMore = Self.isFull(loaded, page: next)
+                hasMore = GitHubClient.hasPage(after: next, count: loaded.count, pageSize: Self.pageSize)
             } catch {
                 // After a refresh the task belongs to the old list and must not touch the new one.
                 if Task.isCancelled { return }
@@ -79,11 +79,7 @@ final class PopularStore: ObservableObject {
         repos = entry.value
         updatedAt = entry.date
         page = 1
-        hasMore = Self.isFull(entry.value, page: 1)
-    }
-
-    private static func isFull(_ repos: [Repo], page: Int) -> Bool {
-        repos.count == pageSize && (page + 1) * pageSize <= GitHubClient.maxSearchResults
+        hasMore = GitHubClient.hasPage(after: 1, count: entry.value.count, pageSize: Self.pageSize)
     }
 
     private static func isCancellation(_ error: Error) -> Bool {

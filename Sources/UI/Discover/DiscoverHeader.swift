@@ -39,7 +39,7 @@ struct DiscoverHeader: View {
     private func message(for error: GitHubError) -> LocalizedStringKey {
         switch error {
         case .rateLimited: "error.rateLimited"
-        case .notFound, .unavailable: "error.unavailable"
+        case .notFound, .rejected, .unavailable: "error.unavailable"
         }
     }
 }

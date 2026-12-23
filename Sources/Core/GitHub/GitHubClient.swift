@@ -1,7 +1,7 @@
 import Foundation
 
 enum GitHubError: Error {
-    case rateLimited, notFound, unavailable
+    case rateLimited, notFound, rejected, unavailable
 }
 
 struct GitHubClient {
@@ -23,6 +23,25 @@ struct GitHubClient {
                 "per_page": String(pageSize), "page": String(page),
             ])
         return response.items
+    }
+
+    /// Best matches first. GitHub accepts at most 256 letters.
+    func searchRepos(_ text: String, page: Int, pageSize: Int) async throws -> [Repo] {
+        do {
+            let response: SearchResponse = try await get(
+                "search/repositories",
+                query: [
+                    "q": String(text.prefix(256)), "per_page": String(pageSize), "page": String(page),
+                ])
+            return response.items
+        } catch GitHubError.rejected {
+            return []  // GitHub cannot read such a query, so nothing matches it
+        }
+    }
+
+    /// A page that is not full is the last one, and so is the last page within the search limit.
+    static func hasPage(after page: Int, count: Int, pageSize: Int) -> Bool {
+        count == pageSize && (page + 1) * pageSize <= maxSearchResults
     }
 
     func details(of repo: Repo) async throws -> ProjectDetails {
@@ -100,6 +119,10 @@ private extension GitHubClient {
         var url = URL(string: "https://api.github.com/\(path)")!
         if !query.isEmpty {
             url.append(queryItems: query.sorted { $0.key < $1.key }.map { .init(name: $0.key, value: $0.value) })
+            // A plain "+" would reach GitHub as a space and turn "c++" into "c".
+            var parts = URLComponents(url: url, resolvingAgainstBaseURL: false)!
+            parts.percentEncodedQuery = parts.percentEncodedQuery?.replacing("+", with: "%2B")
+            url = parts.url!
         }
         var request = URLRequest(url: url, timeoutInterval: 20)
         request.setValue(accept, forHTTPHeaderField: "Accept")
@@ -114,6 +137,7 @@ private extension GitHubClient {
         case 200, 204: return data
         case 403, 429: throw GitHubError.rateLimited
         case 404: throw GitHubError.notFound
+        case 422: throw GitHubError.rejected
         default: throw GitHubError.unavailable
         }
     }
