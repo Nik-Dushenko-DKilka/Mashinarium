@@ -80,7 +80,7 @@ enum Markdown {
             .replacing(#/\[([^\]]*)\]\([^)]*\)/#) { String($0.1) }
             .replacing(#/\[([^\]]*)\]\[[^\]]*\]/#) { String($0.1) }
             .replacing(#/\*\*|__|`|~~/#, with: "")
-            .replacing(#/(^|[\s(])[*_]([^*_]+)[*_]/#) { String($0.1) + String($0.2) }
+            .replacing(#/(^|[\s(])[*_]([^*_\s](?:[^*_]*[^*_\s])?)[*_]/#) { String($0.1) + String($0.2) }
             .replacing("&nbsp;", with: " ").replacing("&amp;", with: "&")
             .replacing("&lt;", with: "<").replacing("&gt;", with: ">")
             .replacing(#/\s+/#, with: " ")
