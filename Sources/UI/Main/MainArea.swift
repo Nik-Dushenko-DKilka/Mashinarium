@@ -3,27 +3,34 @@ import SwiftUI
 struct MainArea: View {
     let selection: SidebarItem
     @StateObject private var popular = PopularStore()
-    @State private var openedRepo: Repo?
+    @StateObject private var saved = SavedStore()
+    /// Each menu section remembers its own open project.
+    @State private var opened: [SidebarItem: Repo] = [:]
 
     var body: some View {
         Group {
             switch selection {
-            case .discover: discover
-            case .search, .saved: Color.clear // not designed yet
+            case .discover: withProjectPage { DiscoverView(store: popular, onOpen: open) }
+            case .saved: withProjectPage { SavedView(onOpen: open) }
+            case .search: Color.clear // not designed yet
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .environmentObject(saved)
     }
 
+    private func open(_ repo: Repo) { opened[selection] = repo }
+
     /// The list stays alive under the page, so going back keeps its scroll position.
-    private var discover: some View {
-        ZStack {
-            DiscoverView(store: popular) { openedRepo = $0 }
-                .opacity(openedRepo == nil ? 1 : 0)
-                .disabled(openedRepo != nil)
-                .accessibilityHidden(openedRepo != nil)
-            if let repo = openedRepo {
-                ProjectView(repo: repo) { openedRepo = nil }
+    private func withProjectPage(@ViewBuilder list: () -> some View) -> some View {
+        let repo = opened[selection]
+        return ZStack {
+            list()
+                .opacity(repo == nil ? 1 : 0)
+                .disabled(repo != nil)
+                .accessibilityHidden(repo != nil)
+            if let repo {
+                ProjectView(repo: repo) { opened[selection] = nil }
                     .id(repo.id)
             }
         }

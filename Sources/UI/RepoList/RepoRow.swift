@@ -7,26 +7,30 @@ struct RepoRow: View {
     @State private var isHovered = false
 
     var body: some View {
-        Button(action: action) {
-            HStack(alignment: .top, spacing: 12) {
-                Text(rank.formatted())
-                    .monospacedDigit()
-                    .foregroundStyle(Theme.light)
-                    .frame(width: 20, alignment: .trailing)
-                Avatar(url: repo.owner.avatarUrl, size: 36)
-                details
-                Spacer(minLength: 16)
-                Label(repo.stargazersCount.formatted(), systemImage: "star")
-                    .monospacedDigit()
-                    .foregroundStyle(Theme.light)
+        HStack(alignment: .top, spacing: 8) {
+            Button(action: action) {
+                HStack(alignment: .top, spacing: 12) {
+                    Text(rank.formatted())
+                        .monospacedDigit()
+                        .foregroundStyle(Theme.light)
+                        .frame(width: 20, alignment: .trailing)
+                    Avatar(url: repo.owner.avatarUrl, size: 36)
+                    details
+                    Spacer(minLength: 16)
+                    Label(repo.stargazersCount.formatted(), systemImage: "star")
+                        .monospacedDigit()
+                        .foregroundStyle(Theme.light)
+                        .padding(.top, 6)
+                }
+                .font(.system(size: 13))
+                .contentShape(Rectangle())
             }
-            .font(.system(size: 13))
-            .padding(10)
-            .background(Theme.rowFill(selected: false, hovered: isHovered),
-                        in: RoundedRectangle(cornerRadius: 7))
-            .contentShape(Rectangle())
+            .buttonStyle(.plain)
+            SaveButton(repo: repo)
         }
-        .buttonStyle(.plain)
+        .padding(10)
+        .background(Theme.rowFill(selected: false, hovered: isHovered),
+                    in: RoundedRectangle(cornerRadius: 7))
         .onHover { isHovered = $0 }
     }
 

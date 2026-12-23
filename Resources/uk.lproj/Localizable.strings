@@ -15,6 +15,12 @@
 "discover.refresh" = "Оновити";
 "discover.empty" = "Проєктів не знайдено";
 
+/* Saved */
+"saved.add" = "Зберегти";
+"saved.remove" = "Прибрати зі збереженого";
+"saved.empty" = "Збережених проєктів ще немає";
+"saved.hint" = "Натисни закладку біля проєкту, і він зʼявиться тут.";
+
 /* Project page */
 "project.back" = "Назад до списку";
 "project.openOnGitHub" = "Відкрити на GitHub";

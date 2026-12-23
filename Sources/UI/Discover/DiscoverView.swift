@@ -11,24 +11,12 @@ struct DiscoverView: View {
                 emptyState
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                list
+                RepoList(repos: store.repos, onOpen: onOpen)
             }
         }
         .frame(maxHeight: .infinity, alignment: .top)
         .padding(.top, Theme.titleBarHeight)
         .task { await store.refreshIfStale() }
-    }
-
-    private var list: some View {
-        ScrollView {
-            LazyVStack(spacing: 2) {
-                ForEach(Array(store.repos.enumerated()), id: \.element.id) { index, repo in
-                    RepoRow(rank: index + 1, repo: repo) { onOpen(repo) }
-                }
-            }
-            .padding(.horizontal, 14)
-            .padding(.bottom, 14)
-        }
     }
 
     @ViewBuilder private var emptyState: some View {

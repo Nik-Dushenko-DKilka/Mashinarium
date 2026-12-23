@@ -15,6 +15,12 @@
 "discover.refresh" = "Refresh";
 "discover.empty" = "No projects found";
 
+/* Saved */
+"saved.add" = "Save";
+"saved.remove" = "Remove from saved";
+"saved.empty" = "No saved projects yet";
+"saved.hint" = "Use the bookmark next to a project to keep it here.";
+
 /* Project page */
 "project.back" = "Back to list";
 "project.openOnGitHub" = "Open on GitHub";

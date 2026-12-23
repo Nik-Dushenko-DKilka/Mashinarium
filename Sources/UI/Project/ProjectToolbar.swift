@@ -12,6 +12,7 @@ struct ProjectToolbar: View {
                 .keyboardShortcut(.cancelAction)
             if isLoading { ProgressView().controlSize(.small) }
             Spacer()
+            SaveButton(repo: repo)
             IconButton(icon: "arrow.up.right.square", title: "project.openOnGitHub") { openURL(repo.htmlUrl) }
         }
         .padding(.horizontal, 14)
