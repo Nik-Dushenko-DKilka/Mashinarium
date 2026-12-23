@@ -1,7 +1,6 @@
 import SwiftUI
 
 struct RepoRow: View {
-    let rank: Int
     let repo: Repo
     let action: () -> Void
     @State private var isHovered = false
@@ -10,10 +9,6 @@ struct RepoRow: View {
         HStack(alignment: .top, spacing: 8) {
             Button(action: action) {
                 HStack(alignment: .top, spacing: 12) {
-                    Text(rank.formatted())
-                        .monospacedDigit()
-                        .foregroundStyle(Theme.light)
-                        .frame(width: 20, alignment: .trailing)
                     Avatar(url: repo.owner.avatarUrl, size: 36)
                     details
                     Spacer(minLength: 16)
