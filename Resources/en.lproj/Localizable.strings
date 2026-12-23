@@ -15,6 +15,12 @@
 "discover.refresh" = "Refresh";
 "discover.empty" = "No projects found";
 
+/* Project page */
+"repo.back" = "Back to list";
+"repo.openInBrowser" = "Open in browser";
+"repo.retry" = "Try again";
+
 /* Errors */
 "error.rateLimited" = "GitHub's request limit has been reached. Try again in a few minutes.";
 "error.unavailable" = "Couldn't load projects from GitHub. Check your connection and try again.";
+"error.page" = "Couldn't open this page. Check your connection and try again.";
