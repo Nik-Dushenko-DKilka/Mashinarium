@@ -48,9 +48,10 @@ while sleep 0.4; do
   b=$(stamp Sources/App Resources); u=$(stamp Sources/UI Sources/Core)
   if [ "$b" != "$base" ]; then
     base=$b; ui=$u
-    if build_app && build_ui; then stop_app; launch; else echo "BUILD FAILED, keeping the open version"; fi
+    if build_app && build_ui; then stop_app; launch; RELAUNCH=; else RELAUNCH=1; echo "BUILD FAILED, keeping the open version"; fi
   elif [ "$u" != "$ui" ]; then
     ui=$u
-    build_ui || echo "BUILD FAILED, keeping the open version"
+    if ! build_ui; then echo "BUILD FAILED, keeping the open version"
+    elif [ -n "$RELAUNCH" ]; then stop_app; launch; RELAUNCH=; fi # an earlier app change is still waiting
   fi
 done
