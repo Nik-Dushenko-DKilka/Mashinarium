@@ -135,6 +135,7 @@ struct SearchStoreTests {
         await eventually("the second search ends") { store.results?.query.text == "two" }
         store.text = "one"
         #expect(store.results?.query.text == "one" && !store.isLoading, "at once")
+        #expect(store.recent.items == ["one", "two"], "a repeated search is the latest again")
         await settle()
         #expect(queries == ["one", "two"])
     }
@@ -150,6 +151,16 @@ struct SearchStoreTests {
         store.text = "0"
         #expect(store.isLoading, "the oldest is forgotten")
         store.text = ""  // nothing may run on into the next test
+    }
+
+    @Test func successfulSearchesAreOfferedAgainAfterARestart() async {
+        let store = await search("note")
+        FakeGitHub.answer { _ in .json(["items": [Any]()]) }
+        store.text = "qwerty"
+        await eventually("the empty answer arrives") { store.results?.query.text == "qwerty" }
+        #expect(SearchStore().recent.items == ["note"], "a search without results is not worth repeating")
+        store.clearRecent()
+        #expect(store.recent.items.isEmpty && SearchStore().recent.items.isEmpty)
     }
 
     // MARK: Pages
@@ -190,7 +201,25 @@ struct SearchStoreTests {
         #expect(store.results?.repos.map(\.id) == Array(21...29))
     }
 
+    @Test func aNewSearchClearsTheNextPageError() async {
+        let store = await search("old")
+        FakeGitHub.answer { $0.queryValue("page") == "2" ? .offline : Samples.page(21...29) }
+        store.loadMore()
+        await eventually("the error shows") { store.moreError != nil }
+        store.text = "new"
+        #expect(store.moreError == nil)
+        await eventually("the new answer arrives") { store.results?.query.text == "new" }
+    }
+
     // MARK: Errors
+
+    @Test func aFailedSearchDoesNotLeaveTheOldListBehind() async {
+        let store = await search("old")
+        FakeGitHub.answer { _ in .offline }
+        store.text = "new"
+        await eventually("the error shows") { store.error == .unavailable }
+        #expect(store.results == nil)
+    }
 
     @Test func aQueryGitHubCannotReadFindsNothing() async {
         FakeGitHub.answer { _ in .status(422) }

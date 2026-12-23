@@ -18,7 +18,7 @@ The button for launching a project is only a placeholder for now.
 
 ## Privacy
 
-The app needs no account and asks for no password or token. It reads public data from GitHub and loads the pictures a project shows in its README, wherever they are hosted. Saved projects and the cache stay on your Mac.
+The app needs no account and asks for no password or token. It reads public data from GitHub and loads the pictures a project shows in its README, wherever they are hosted. Saved projects, recent searches and the cache stay on your Mac.
 
 GitHub limits requests without an account to 60 an hour, and searches to 10 a minute. The app caches what it has loaded and tells you when a limit is reached.
 

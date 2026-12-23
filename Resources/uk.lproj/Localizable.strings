@@ -32,6 +32,8 @@
 "search.pastYear" = "За останній рік";
 "search.clearFilters" = "Скинути фільтри";
 "search.withoutFilters" = "Шукати без фільтрів";
+"search.recent" = "Останні запити";
+"search.clearRecent" = "Очистити останні запити";
 "list.end" = "На жаль, ви все переглянули";
 
 /* Saved */

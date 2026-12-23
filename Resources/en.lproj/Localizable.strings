@@ -32,6 +32,8 @@
 "search.pastYear" = "Past year";
 "search.clearFilters" = "Clear filters";
 "search.withoutFilters" = "Search without filters";
+"search.recent" = "Recent searches";
+"search.clearRecent" = "Clear recent searches";
 "list.end" = "Unfortunately, you've seen everything";
 
 /* Saved */

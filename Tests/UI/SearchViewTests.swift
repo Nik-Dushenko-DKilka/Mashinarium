@@ -24,6 +24,15 @@ struct SearchViewTests {
         #expect(screen.element("Discover")?.isSelected == false)
     }
 
+    @Test(arguments: ["Search GitHub", "Search"])
+    func theFieldIsReadyForTyping(entrance: String) async {
+        let screen = Screen(RootView())
+        defer { screen.close() }
+        await screen.waitFor("project-1")
+        await screen.press(entrance)
+        await eventually("the field takes the keyboard") { screen.window.firstResponder is NSTextView }
+    }
+
     @Test func typingSearchesAndClearingStartsOver() async throws {
         let store = SearchStore(delay: .zero)
         var opened: [Int] = []
@@ -42,6 +51,12 @@ struct SearchViewTests {
         #expect(opened == [4])
 
         await screen.press("Clear")
+        await screen.waitUntilGone("project-1")
+        await screen.press("note")
+        await screen.waitFor("project-1")
+
+        await screen.press("Clear")
+        await screen.press("Clear recent searches")
         await screen.waitFor("Find a project by name")
         #expect(store.text.isEmpty && !screen.shows("project-1"))
     }

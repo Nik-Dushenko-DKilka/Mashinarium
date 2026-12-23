@@ -13,6 +13,8 @@ struct SearchView: View {
             if let results = store.results, !results.repos.isEmpty {
                 RepoGrid(repos: results.repos, paging: paging(results), onOpen: onOpen)
                     .id(results.query)  // new results start from the top
+            } else if store.results == nil, !store.isLoading, store.error == nil, !store.recent.items.isEmpty {
+                RecentSearchList(items: store.recent.items, onChoose: { store.text = $0 }, onClear: store.clearRecent)
             } else {
                 message
                     .font(.system(size: 14))

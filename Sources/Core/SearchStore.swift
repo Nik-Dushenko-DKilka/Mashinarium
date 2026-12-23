@@ -23,6 +23,8 @@ final class SearchStore: ObservableObject {
     @Published private(set) var error: GitHubError?
     @Published private(set) var moreError: GitHubError?
 
+    @Published private(set) var recent = RecentSearches()
+
     private static let pageSize = 9
     private static let maxRemembered = 20
     private let delay: Duration
@@ -33,6 +35,8 @@ final class SearchStore: ObservableObject {
     private var moreTask: Task<Void, Never>?
 
     init(delay: Duration = .milliseconds(500)) { self.delay = delay }
+
+    func clearRecent() { recent.clear() }
 
     func retry() { search(after: .zero) }
 
@@ -64,6 +68,7 @@ final class SearchStore: ObservableObject {
             stop()
             isLoading = false
             results = remembered.last { $0.query == query }
+            noteSuccess()
         } else {
             search(after: delay)
         }
@@ -82,6 +87,7 @@ final class SearchStore: ObservableObject {
                     Results(
                         query: query, repos: loaded,
                         hasMore: GitHubClient.hasPage(after: 1, count: loaded.count, pageSize: Self.pageSize)))
+                noteSuccess()
             } catch {
                 if Task.isCancelled { return }
                 results = nil
@@ -103,6 +109,10 @@ final class SearchStore: ObservableObject {
         results = new
         remembered.removeAll { $0.query == new.query }
         remembered = (remembered + [new]).suffix(Self.maxRemembered)
+    }
+
+    private func noteSuccess() {
+        if let results, !results.repos.isEmpty { recent.add(results.query.text) }
     }
 
     private func load(_ query: SearchQuery, page: Int) async throws -> [Repo] {
