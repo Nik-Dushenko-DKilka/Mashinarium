@@ -7,3 +7,14 @@
 
 /* Menu bar */
 "menu.quit" = "Quit Mashinarium";
+
+/* Discover */
+"discover.title" = "Popular on GitHub";
+"discover.subtitle" = "New projects from the last 7 days";
+"discover.updated %@" = "Updated %@";
+"discover.refresh" = "Refresh";
+"discover.empty" = "No projects found";
+
+/* Errors */
+"error.rateLimited" = "GitHub's request limit has been reached. Try again in a few minutes.";
+"error.unavailable" = "Couldn't load projects from GitHub. Check your connection and try again.";

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Opens the app and hot-reloads Sources/UI on save. Sources/App and Resources changes relaunch it.
+# Opens the app and hot-reloads Sources/UI and Sources/Core on save. Sources/App and Resources changes relaunch it.
 cd "$(dirname "$0")/.." || exit 1
 OUT="$PWD/.build/dev"
 APP="$OUT/Mashinarium.app"
@@ -35,17 +35,17 @@ build_ui() {
   N=$((N + 1))
   local name="UI_$N"
   swiftc "${FLAGS[@]}" -emit-library -module-name "$name" \
-    -o "$OUT/$name.dylib" $(find Sources/UI -name "*.swift") &&
+    -o "$OUT/$name.dylib" $(find Sources/UI Sources/Core -name "*.swift") &&
   printf %s "$name.dylib" > "$OUT/current.tmp" && mv "$OUT/current.tmp" "$OUT/current" &&
   echo "[$(date +%T)] UI ready: $name"
 }
 launch() { "$BIN" & PID=$!; echo "[$(date +%T)] app started, pid $PID"; }
 
-base=$(stamp Sources/App Resources); ui=$(stamp Sources/UI)
+base=$(stamp Sources/App Resources); ui=$(stamp Sources/UI Sources/Core)
 build_app && build_ui && launch || echo "BUILD FAILED, waiting for changes"
 while sleep 0.4; do
   if [ -n "$PID" ] && ! kill -0 "$PID" 2>/dev/null; then echo "app closed"; exit 0; fi
-  b=$(stamp Sources/App Resources); u=$(stamp Sources/UI)
+  b=$(stamp Sources/App Resources); u=$(stamp Sources/UI Sources/Core)
   if [ "$b" != "$base" ]; then
     base=$b; ui=$u
     if build_app && build_ui; then stop_app; launch; else echo "BUILD FAILED, keeping the open version"; fi
