@@ -7,7 +7,14 @@ struct SearchQuery: Hashable {
 
     /// The way GitHub expects it. The text may have at most 256 letters, the filters do not count.
     func parameter(now: Date = Date()) -> String {
-        ([String(text.prefix(256))] + filters.qualifiers(now: now)).joined(separator: " ")
+        let words = text.prefix(256).split(whereSeparator: \.isWhitespace).map { Self.qualifier(String($0)) ?? String($0) }
+        return (words + filters.qualifiers(now: now)).joined(separator: " ")
+    }
+
+    /// "#cli" means a topic and "@alice" an author; anything else is searched as it is.
+    private static func qualifier(_ word: String) -> String? {
+        guard let name = word.wholeMatch(of: #/[#@]([A-Za-z0-9][A-Za-z0-9_-]*)/#)?.1 else { return nil }
+        return word.hasPrefix("#") ? "topic:\(name.lowercased())" : "user:\(name)"
     }
 }
 

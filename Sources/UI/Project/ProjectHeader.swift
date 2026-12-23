@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ProjectHeader: View {
     let repo: Repo
+    let onSearch: (String) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -32,9 +33,7 @@ struct ProjectHeader: View {
                     .foregroundStyle(Theme.light)
             }
             if let topics = repo.topics, !topics.isEmpty {
-                Text(topics.prefix(8).map { "#" + $0 }.joined(separator: "  "))
-                    .font(.system(size: 12))
-                    .foregroundStyle(Theme.light)
+                ProjectTopics(topics: Array(topics.prefix(8)), onSearch: onSearch)
             }
         }
     }

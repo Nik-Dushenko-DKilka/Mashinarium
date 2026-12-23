@@ -16,9 +16,9 @@
 "discover.empty" = "No projects found";
 
 /* Search */
-"search.placeholder" = "Search GitHub";
+"search.placeholder" = "Search by name, description, #topic or @author";
 "search.clear" = "Clear";
-"search.hint" = "Find a project by name, topic or description";
+"search.hint" = "For example: photo editor, #markdown or @apple";
 "search.empty" = "Oops, unfortunately nobody has thought of this yet";
 "search.language" = "Language";
 "search.anyLanguage" = "Any language";
@@ -34,6 +34,7 @@
 "search.withoutFilters" = "Search without filters";
 "search.recent" = "Recent searches";
 "search.clearRecent" = "Clear recent searches";
+"search.sameTopic" = "Find projects with this topic";
 "list.end" = "Unfortunately, you've seen everything";
 
 /* Saved */

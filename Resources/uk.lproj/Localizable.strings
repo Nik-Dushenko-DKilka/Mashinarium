@@ -16,9 +16,9 @@
 "discover.empty" = "Проєктів не знайдено";
 
 /* Search */
-"search.placeholder" = "Пошук на GitHub";
+"search.placeholder" = "Можна шукати за назвою, описом, #тегом або @автором";
 "search.clear" = "Очистити";
-"search.hint" = "Знайди проєкт за назвою, темою чи описом";
+"search.hint" = "Наприклад: photo editor, #markdown або @apple";
 "search.empty" = "Упс, на жаль, ще ніхто не здогадався до цього";
 "search.language" = "Мова";
 "search.anyLanguage" = "Будь-яка мова";
@@ -34,6 +34,7 @@
 "search.withoutFilters" = "Шукати без фільтрів";
 "search.recent" = "Останні запити";
 "search.clearRecent" = "Очистити останні запити";
+"search.sameTopic" = "Знайти проєкти з цим тегом";
 "list.end" = "На жаль, ви все переглянули";
 
 /* Saved */

@@ -19,12 +19,12 @@ struct SearchViewTests {
         defer { screen.close() }
         await screen.waitFor("project-1")
         #expect(screen.element("Discover")?.isSelected == true)
-        try await screen.click("Search GitHub")
-        await screen.waitFor("Find a project by name")
+        try await screen.click("Search by name")
+        await screen.waitFor("For example")
         #expect(screen.element("Discover")?.isSelected == false)
     }
 
-    @Test(arguments: ["Search GitHub", "Search"])
+    @Test(arguments: ["Search by name", "Search"])
     func theFieldIsReadyForTyping(entrance: String) async {
         let screen = Screen(RootView())
         defer { screen.close() }
@@ -33,12 +33,29 @@ struct SearchViewTests {
         await eventually("the field takes the keyboard") { screen.window.firstResponder is NSTextView }
     }
 
+    @Test func aTopicOnAProjectPageLeadsToItsSearch() async throws {
+        FakeGitHub.answer { url in
+            url.queryValue("q") == "topic:cli" ? Samples.page(21...23) : Samples.fullPages(url)
+        }
+        let screen = Screen(RootView())
+        defer { screen.close() }
+        await screen.press("project-4,")
+        await screen.press("#cli")
+        await screen.waitFor("project-21")
+        #expect(screen.elements.contains { $0.text == "Search" && $0.isSelected })
+        // The same from a project found by the search itself.
+        await screen.press("project-22,")
+        await screen.press("#cli")
+        await screen.waitFor("project-21")
+        #expect(FakeGitHub.requests(to: "/search/repositories").count == 2, "the second time comes from memory")
+    }
+
     @Test func typingSearchesAndClearingStartsOver() async throws {
         let store = SearchStore(delay: .zero)
         var opened: [Int] = []
         let screen = open(store) { opened.append($0.id) }
         defer { screen.close() }
-        await screen.waitFor("Find a project by name")
+        await screen.waitFor("For example")
         #expect(screen.button("Clear") == nil)
 
         await eventually("the field is ready") { textField(in: screen.window.contentView!) != nil }
@@ -57,7 +74,7 @@ struct SearchViewTests {
 
         await screen.press("Clear")
         await screen.press("Clear recent searches")
-        await screen.waitFor("Find a project by name")
+        await screen.waitFor("For example")
         #expect(store.text.isEmpty && !screen.shows("project-1"))
     }
 

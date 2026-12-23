@@ -108,6 +108,24 @@ struct SearchStoreTests {
         #expect(query.parameter(now: Samples.date) == "note created:>=\(day)")
     }
 
+    @Test(arguments: [
+        ("#CLI", "topic:cli"), ("@Alice", "user:Alice"), ("notes  #cli #mac-os @alice", "notes topic:cli topic:mac-os user:alice"),
+        ("c# f@x", "c# f@x"), ("# @ #!", "# @ #!"),
+    ])
+    func topicsAndAuthorsAreRecognized(text: String, expected: String) {
+        #expect(SearchQuery(text: text).parameter() == expected)
+    }
+
+    @Test func aTopicIsSearchedAtOnceAndWithoutOldFilters() async {
+        let store = SearchStore(delay: .seconds(60))
+        store.filters.language = "Go"
+        store.search(for: "#cli")
+        await eventually("results arrive") { store.results?.query.text == "#cli" }
+        #expect(store.text == "#cli" && store.filters.isEmpty && queries == ["topic:cli"])
+        store.search(for: "#cli")
+        #expect(!store.isLoading, "the same topic again needs no request")
+    }
+
     @Test func longTextLeavesTheFiltersWhole() {
         let query = SearchQuery(text: String(repeating: "a", count: 300), filters: .init(minStars: 10))
         #expect(query.parameter() == String(repeating: "a", count: 256) + " stars:>=10")

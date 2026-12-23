@@ -11,7 +11,7 @@ struct SearchField: View {
                 .textFieldStyle(.plain)
                 .background(alignment: .leading) {
                     // The built-in prompt ignores the color and looks like typed text.
-                    if text.isEmpty { Text("search.placeholder").foregroundStyle(Theme.light).accessibilityHidden(true) }
+                    if text.isEmpty { Text("search.placeholder").foregroundStyle(Theme.light).lineLimit(1).accessibilityHidden(true) }
                 }
                 .foregroundStyle(Theme.text)
                 .focused($isFocused)
@@ -40,6 +40,7 @@ struct SearchFieldButton: View {
         Button(action: action) {
             Text("search.placeholder")
                 .foregroundStyle(Theme.light)
+                .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .modifier(SearchFieldFrame(isFocused: false))
         }

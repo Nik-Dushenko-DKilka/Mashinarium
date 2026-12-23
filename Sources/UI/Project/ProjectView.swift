@@ -2,11 +2,13 @@ import SwiftUI
 
 struct ProjectView: View {
     let repo: Repo
+    let onSearch: (String) -> Void
     let onClose: () -> Void
     @StateObject private var store: ProjectStore
 
-    init(repo: Repo, onClose: @escaping () -> Void) {
+    init(repo: Repo, onSearch: @escaping (String) -> Void, onClose: @escaping () -> Void) {
         self.repo = repo
+        self.onSearch = onSearch
         self.onClose = onClose
         _store = StateObject(wrappedValue: ProjectStore(repo: repo))
     }
@@ -31,7 +33,7 @@ struct ProjectView: View {
 
     private func content(isWide: Bool) -> some View {
         VStack(alignment: .leading, spacing: 24) {
-            ProjectHeader(repo: repo)
+            ProjectHeader(repo: repo, onSearch: onSearch)
             ProjectStats(repo: repo, watchers: store.details?.watchersCount)
             if let error = store.error { notice(for: error) }
             if isWide {

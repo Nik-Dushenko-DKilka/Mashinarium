@@ -38,6 +38,13 @@ final class SearchStore: ObservableObject {
 
     func clearRecent() { recent.clear() }
 
+    /// Starts over with a ready text, such as a tag, without waiting for more letters.
+    func search(for text: String) {
+        filters = SearchFilters()
+        self.text = text
+        if isLoading { search(after: .zero) }
+    }
+
     func retry() { search(after: .zero) }
 
     /// Loads the next page unless something is already on its way.

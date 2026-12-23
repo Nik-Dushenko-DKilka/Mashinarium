@@ -20,6 +20,12 @@ struct MainArea: View {
         .environmentObject(saved)
     }
 
+    private func showSearch(for text: String) {
+        search.search(for: text)
+        opened[.search] = nil  // the results, not a project opened there before
+        selection = .search
+    }
+
     private func open(_ repo: Repo) { opened[selection] = repo }
 
     /// The list stays alive under the page, so going back keeps its scroll position.
@@ -31,7 +37,7 @@ struct MainArea: View {
                 .disabled(repo != nil)
                 .accessibilityHidden(repo != nil)
             if let repo {
-                ProjectView(repo: repo) { opened[selection] = nil }
+                ProjectView(repo: repo, onSearch: showSearch) { opened[selection] = nil }
                     .id(repo.id)
             }
         }

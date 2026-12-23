@@ -10,7 +10,9 @@ struct ProjectViewTests {
     }
 
     private func open(_ repo: Repo, width: CGFloat = 1000, language: String = "en", onClose: @escaping () -> Void = {}) -> Screen {
-        Screen(ProjectView(repo: repo, onClose: onClose).environmentObject(SavedStore()), width: width, height: 2000, language: language)
+        Screen(
+            ProjectView(repo: repo, onSearch: { _ in }, onClose: onClose).environmentObject(SavedStore()), width: width, height: 2000,
+            language: language)
     }
 
     /// Usual answers, except for the given path ending.
