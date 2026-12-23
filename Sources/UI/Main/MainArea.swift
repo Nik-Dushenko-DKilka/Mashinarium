@@ -1,8 +1,9 @@
 import SwiftUI
 
 struct MainArea: View {
-    let selection: SidebarItem
+    @Binding var selection: SidebarItem
     @StateObject private var popular = PopularStore()
+    @StateObject private var search = SearchStore()
     @StateObject private var saved = SavedStore()
     /// Each menu section remembers its own open project.
     @State private var opened: [SidebarItem: Repo] = [:]
@@ -10,9 +11,9 @@ struct MainArea: View {
     var body: some View {
         Group {
             switch selection {
-            case .discover: withProjectPage { DiscoverView(store: popular, onOpen: open) }
+            case .discover: withProjectPage { DiscoverView(store: popular, onSearch: { selection = .search }, onOpen: open) }
             case .saved: withProjectPage { SavedView(onOpen: open) }
-            case .search: Color.clear  // not designed yet
+            case .search: withProjectPage { SearchView(store: search, onOpen: open) }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

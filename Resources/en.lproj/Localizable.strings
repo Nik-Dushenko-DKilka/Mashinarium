@@ -15,6 +15,13 @@
 "discover.refresh" = "Refresh";
 "discover.empty" = "No projects found";
 
+/* Search */
+"search.placeholder" = "Search GitHub";
+"search.clear" = "Clear";
+"search.hint" = "Find a project by name, topic or description";
+"search.empty" = "Oops, unfortunately nobody has thought of this yet";
+"list.end" = "Unfortunately, you've seen everything";
+
 /* Saved */
 "saved.add" = "Save";
 "saved.remove" = "Remove from saved";

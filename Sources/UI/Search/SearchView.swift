@@ -1,0 +1,42 @@
+import SwiftUI
+
+struct SearchView: View {
+    @ObservedObject var store: SearchStore
+    let onOpen: (Repo) -> Void
+
+    var body: some View {
+        VStack(spacing: 0) {
+            SearchField(text: $store.text, isLoading: store.isLoading)
+            if let results = store.results, !results.repos.isEmpty {
+                RepoGrid(repos: results.repos, paging: paging(results), onOpen: onOpen)
+                    .id(results.query)  // new results start from the top
+            } else {
+                message
+                    .font(.system(size: 14))
+                    .foregroundStyle(Theme.light)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 24)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+        }
+        .padding(.top, Theme.titleBarHeight)
+    }
+
+    @ViewBuilder private var message: some View {
+        if let error = store.error {
+            ErrorRow(error: error, retry: store.retry)
+        } else if store.isLoading {
+            Color.clear  // the field already shows the progress
+        } else if store.results != nil {
+            Text("search.empty")
+        } else {
+            Text("search.hint")
+        }
+    }
+
+    private func paging(_ results: SearchStore.Results) -> Paging {
+        Paging(
+            page: results.page, hasMore: results.hasMore, isPaused: store.isLoading, error: store.moreError,
+            loadMore: store.loadMore)
+    }
+}

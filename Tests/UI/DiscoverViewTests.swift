@@ -7,7 +7,7 @@ struct DiscoverViewTests {
     init() { Sandbox.reset() }
 
     private func open(_ store: PopularStore, language: String = "en", onOpen: @escaping (Repo) -> Void = { _ in }) -> Screen {
-        Screen(DiscoverView(store: store, onOpen: onOpen).environmentObject(SavedStore()), language: language)
+        Screen(DiscoverView(store: store, onSearch: {}, onOpen: onOpen).environmentObject(SavedStore()), language: language)
     }
 
     @Test func showsProgressThenProjects() async {
@@ -74,13 +74,14 @@ struct DiscoverViewTests {
         await eventually("page 2 arrives") { store.page == 2 }
     }
 
-    @Test func aFinishedListHasNoFooter() async {
+    @Test func aFinishedListSaysSo() async {
         FakeGitHub.answer { _ in Samples.page(1...3) }
         let screen = open(PopularStore())
         defer { screen.close() }
         await screen.waitFor("project-3")
         await screen.scrollToEnd()
         #expect(FakeGitHub.requests.count == 1)
+        #expect(screen.shows("you've seen everything"))
         #expect(!screen.elements.contains { $0.role == "AXProgressIndicator" })
     }
 
@@ -105,7 +106,7 @@ struct DiscoverViewTests {
     @Test func aTallWindowIsFilledWithoutScrolling() async {
         FakeGitHub.answer { (Int($0.queryValue("page") ?? "") ?? 0) < 4 ? Samples.fullPages($0) : Samples.page(28...30) }
         let store = PopularStore()
-        let screen = Screen(DiscoverView(store: store) { _ in }.environmentObject(SavedStore()), height: 4000)
+        let screen = Screen(DiscoverView(store: store, onSearch: {}) { _ in }.environmentObject(SavedStore()), height: 4000)
         defer { screen.close() }
         await eventually("all pages fit and load one after another") { store.repos.count == 30 }
     }

@@ -1,0 +1,109 @@
+import AppKit
+import SwiftUI
+import Testing
+@testable import Mashinarium
+
+@MainActor
+struct SearchViewTests {
+    init() {
+        Sandbox.reset()
+        FakeGitHub.answer(Samples.fullPages)
+    }
+
+    private func open(_ store: SearchStore, language: String = "en", onOpen: @escaping (Repo) -> Void = { _ in }) -> Screen {
+        Screen(SearchView(store: store, onOpen: onOpen).environmentObject(SavedStore()), language: language)
+    }
+
+    @Test func theFieldInDiscoverLeadsToSearch() async throws {
+        let screen = Screen(RootView())
+        defer { screen.close() }
+        await screen.waitFor("project-1")
+        #expect(screen.element("Discover")?.isSelected == true)
+        try await screen.click("Search GitHub")
+        await screen.waitFor("Find a project by name")
+        #expect(screen.element("Discover")?.isSelected == false)
+    }
+
+    @Test func typingSearchesAndClearingStartsOver() async throws {
+        let store = SearchStore(delay: .zero)
+        var opened: [Int] = []
+        let screen = open(store) { opened.append($0.id) }
+        defer { screen.close() }
+        await screen.waitFor("Find a project by name")
+        #expect(screen.button("Clear") == nil)
+
+        await eventually("the field is ready") { textField(in: screen.window.contentView!) != nil }
+        let field = try #require(textField(in: screen.window.contentView!))
+        field.stringValue = "note"
+        field.delegate?.controlTextDidChange?(Notification(name: NSControl.textDidChangeNotification, object: field))
+        await screen.waitFor("project-1")
+        #expect(FakeGitHub.requests.first?.url?.queryValue("q") == "note")
+        await screen.press("project-4,")
+        #expect(opened == [4])
+
+        await screen.press("Clear")
+        await screen.waitFor("Find a project by name")
+        #expect(store.text.isEmpty && !screen.shows("project-1"))
+    }
+
+    @Test(arguments: [("en", "nobody has thought of this yet"), ("uk", "Упс, на жаль, ще ніхто не здогадався до цього")])
+    func saysWhenNothingIsFound(language: String, message: String) async {
+        FakeGitHub.answer { _ in .json(["items": [Any]()]) }
+        let store = SearchStore(delay: .zero)
+        let screen = open(store, language: language)
+        defer { screen.close() }
+        store.text = "qwerty"
+        await screen.waitFor(message)
+        #expect(!screen.shows("все переглянули") && !screen.shows("seen everything"))
+    }
+
+    @Test(arguments: [("en", "Unfortunately, you've seen everything"), ("uk", "На жаль, ви все переглянули")])
+    func loadsMoreOnScrollingAndSaysWhenItEnds(language: String, message: String) async {
+        FakeGitHub.answer { $0.queryValue("page") == "1" ? Samples.page(1...9) : Samples.page(10...12) }
+        let store = SearchStore(delay: .zero)
+        let screen = open(store, language: language)
+        defer { screen.close() }
+        store.text = "note"
+        await screen.waitFor("project-1")
+        try? await Task.sleep(for: .milliseconds(300))
+        #expect(FakeGitHub.requests.count == 1 && !screen.shows(message))
+        await screen.scrollToEnd()
+        await eventually("page 2 arrives") { store.results?.page == 2 }
+        await screen.scrollToEnd()
+        await screen.waitFor(message)
+    }
+
+    @Test func aPageInterruptedByTypingIsAskedForAgain() async {
+        FakeGitHub.answer { $0.queryValue("page") == "1" ? Samples.page(1...9) : Samples.page(10...12).held }
+        let store = SearchStore(delay: .milliseconds(200))
+        let screen = open(store)
+        defer { screen.close() }
+        store.text = "note"
+        await screen.waitFor("project-1")
+        await screen.scrollToEnd()
+        await eventually("page 2 is requested") { FakeGitHub.requests.count == 2 }
+        store.text = "notes"
+        try? await Task.sleep(for: .milliseconds(60))
+        store.text = "note"
+        await eventually("page 2 is requested again") { FakeGitHub.requests.count == 3 }
+        FakeGitHub.releaseHeld()
+        await eventually("page 2 arrives") { store.results?.page == 2 }
+    }
+
+    @Test func explainsAnErrorAndTriesAgain() async {
+        FakeGitHub.answer { _ in .status(403) }
+        let store = SearchStore(delay: .zero)
+        let screen = open(store)
+        defer { screen.close() }
+        store.text = "note"
+        await screen.waitFor("request limit")
+        #expect(!screen.shows("nobody has thought"), "an error is not an empty answer")
+        FakeGitHub.answer(Samples.fullPages)
+        await screen.press("Try again")
+        await screen.waitFor("project-1")
+    }
+
+    private func textField(in view: NSView) -> NSTextField? {
+        (view as? NSTextField) ?? view.subviews.lazy.compactMap { textField(in: $0) }.first
+    }
+}
