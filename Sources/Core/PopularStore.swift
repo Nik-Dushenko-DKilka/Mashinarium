@@ -8,12 +8,12 @@ final class PopularStore: ObservableObject {
     @Published private(set) var error: GitHubError?
 
     private let client = GitHubClient()
-    private let cache = RepoCache()
+    private let cache = DiskCache<[Repo]>(name: "popular")
     private let maxAge: TimeInterval = 30 * 60
 
     init() {
         if let entry = cache.load() {
-            repos = entry.repos
+            repos = entry.value
             updatedAt = entry.date
         }
     }
@@ -28,8 +28,8 @@ final class PopularStore: ObservableObject {
         isLoading = true
         defer { isLoading = false }
         do {
-            let entry = RepoCache.Entry(date: Date(), repos: try await client.popularRepos())
-            repos = entry.repos
+            let entry = DiskCache<[Repo]>.Entry(date: Date(), value: try await client.popularRepos())
+            repos = entry.value
             updatedAt = entry.date
             error = nil
             cache.save(entry)
