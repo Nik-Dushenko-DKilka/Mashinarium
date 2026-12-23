@@ -48,10 +48,14 @@ finish() { # name, result
 }
 if [ "$1" = --filter ]; then run chosen --filter "$2"; RESULT=$?; finish chosen $RESULT; exit $RESULT; fi
 
-run logic; LOGIC=$?
-finish logic $LOGIC
-[ $LOGIC -eq 0 ] || exit 1
+# The slow suites open windows, so they run next to the others instead of after them.
+SCREENS='NavigationTests|DiscoverViewTests|TileTests|ProjectViewTests'
+run screens --filter "$SCREENS" & SCREENS_PID=$!
+run logic --skip "$SCREENS"; LOGIC=$?
+wait $SCREENS_PID; UI=$?
+finish logic $LOGIC; finish screens $UI
+[ $LOGIC -eq 0 ] && [ $UI -eq 0 ] || exit 1
 
-xcrun llvm-profdata merge -sparse "$OUT/logic.profraw" -o "$OUT/tests.profdata" &&
+xcrun llvm-profdata merge -sparse "$OUT/logic.profraw" "$OUT/screens.profraw" -o "$OUT/tests.profdata" &&
 xcrun llvm-cov export "$OUT/libMashinarium.dylib" -instr-profile "$OUT/tests.profdata" -summary-only > "$OUT/coverage.json" || exit 1
 python3 scripts/report.py "$OUT"
