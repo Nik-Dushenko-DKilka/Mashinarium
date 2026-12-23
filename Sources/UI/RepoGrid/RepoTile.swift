@@ -10,6 +10,7 @@ struct RepoTile: View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: 12) {
                 heading
+                    .padding(.trailing, isHovered ? RunButton.size + 10 : 0)
                 Text(repo.description ?? "")
                     .foregroundStyle(Theme.text.opacity(0.8))
                     .lineLimit(5)
@@ -29,10 +30,20 @@ struct RepoTile: View {
         }
         .buttonStyle(.plain)
         .help(Text(verbatim: repo.description ?? repo.name))
+        .overlay(alignment: .topTrailing) {
+            if isHovered {
+                RunButton()
+                    .padding(.top, 21.5) // centered on the avatar
+                    .padding(.trailing, 16)
+                    .transition(.opacity)
+            }
+        }
         .overlay(alignment: .bottomTrailing) {
             SaveButton(repo: repo).padding(12)
         }
-        .onHover { isHovered = $0 }
+        .onHover { hovering in
+            withAnimation(.easeOut(duration: 0.2)) { isHovered = hovering }
+        }
     }
 
     private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: 14) }

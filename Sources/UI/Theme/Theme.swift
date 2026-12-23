@@ -12,8 +12,9 @@ enum Theme {
 
     static let text = Color(hex: 0xE6E7E8)
 
-    /// Muted to sit with the grays.
+    /// Accents, muted to sit with the grays.
     static let red = Color(hex: 0xD0726C)
+    static let green = Color(hex: 0x7FB58A)
 
     static let divider = dark
     static let sidebarWidth: CGFloat = 260
