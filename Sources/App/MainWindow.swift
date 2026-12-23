@@ -22,7 +22,6 @@ final class MainWindow: NSWindow {
         titleVisibility = .hidden
         titlebarAppearsTransparent = true
         isReleasedWhenClosed = false
-        level = .floating // TEMPORARY: keep above other apps while designing
         minSize = NSSize(width: 480, height: 320)
         if let screen = NSScreen.main {
             setFrame(Self.defaultFrame(screen: screen.frame, visible: screen.visibleFrame), display: false)
