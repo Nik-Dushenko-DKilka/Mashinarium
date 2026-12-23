@@ -5,6 +5,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      quality:
+        description: Also break the code on purpose and count what the tests notice
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -47,3 +52,20 @@ jobs:
         with:
           persist-credentials: false
       - run: scripts/style.sh
+
+  tests:
+    name: Tests
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The app itself builds
+        run: swiftc -swift-version 5 -target arm64-apple-macosx14.0 -o "$RUNNER_TEMP/app" Sources/App/*.swift
+      - run: scripts/test.sh ${{ inputs.quality && '--quality' || '' }}
+      - name: Show the statistics
+        if: always()
+        run: if [ -f .build/test/report.md ]; then cat .build/test/report.md >> "$GITHUB_STEP_SUMMARY"; fi
