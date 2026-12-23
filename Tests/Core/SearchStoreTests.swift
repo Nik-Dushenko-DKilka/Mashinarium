@@ -145,6 +145,22 @@ struct SearchStoreTests {
         #expect(FakeGitHub.requests.count == 3)
     }
 
+    @Test func theOrderReachesGitHubOnEveryPage() async {
+        let store = await search("note")
+        store.order.field = .stars
+        await eventually("sorted results arrive") { store.results?.query.order.field == .stars && !store.isLoading }
+        store.order.isAscending = true
+        await eventually("the reversed results arrive") { store.results?.query.order.isAscending == true && !store.isLoading }
+        store.loadMore()
+        await eventually("page 2 arrives") { store.results?.page == 2 }
+        let sent = FakeGitHub.requests.compactMap(\.url).map { [$0.queryValue("sort"), $0.queryValue("order")] }
+        #expect(sent == [[nil, nil], ["stars", "desc"], ["stars", "asc"], ["stars", "asc"]])
+        #expect(SearchOrder.Field.allCases.map(\.rawValue) == ["stars", "forks", "updated"], "the names GitHub knows")
+        store.search(for: "#cli")
+        #expect(store.order == SearchOrder(), "a topic starts with the best matches")
+        await eventually("the topic is searched") { !store.isLoading }
+    }
+
     // MARK: Memory
 
     @Test func aRepeatedSearchCostsNothing() async {

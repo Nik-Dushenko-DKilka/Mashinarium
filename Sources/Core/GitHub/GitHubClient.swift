@@ -28,14 +28,13 @@ struct GitHubClient {
         return "created:>=\(since)"
     }
 
-    /// Best matches first.
     func searchRepos(_ query: SearchQuery, page: Int, pageSize: Int) async throws -> [Repo] {
         do {
             let response: SearchResponse = try await get(
                 "search/repositories",
                 query: [
                     "q": query.parameter(), "per_page": String(pageSize), "page": String(page),
-                ])
+                ].merging(query.order.parameters) { $1 })
             return response.items
         } catch GitHubError.rejected {
             return []  // GitHub cannot read such a query, so nothing matches it

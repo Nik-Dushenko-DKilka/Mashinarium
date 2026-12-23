@@ -35,6 +35,13 @@
 "search.recent" = "Останні запити";
 "search.clearRecent" = "Очистити останні запити";
 "search.sameTopic" = "Знайти проєкти з цим тегом";
+"search.sort" = "Сортування";
+"search.bestMatch" = "Найкращий збіг";
+"search.byStars" = "За зірками";
+"search.byForks" = "За форками";
+"search.byUpdate" = "За оновленням";
+"search.ascending" = "За зростанням, натисни, щоб змінити";
+"search.descending" = "За спаданням, натисни, щоб змінити";
 "list.end" = "На жаль, ви все переглянули";
 
 /* Saved */

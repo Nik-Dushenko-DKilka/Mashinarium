@@ -11,10 +11,13 @@ final class SearchStore: ObservableObject {
     }
 
     @Published var text = "" {
-        didSet { if query != makeQuery(oldValue, filters) { queryChanged() } }
+        didSet { queryChanged() }
     }
     @Published var filters = SearchFilters() {
-        didSet { if filters != oldValue { queryChanged() } }
+        didSet { queryChanged() }
+    }
+    @Published var order = SearchOrder() {
+        didSet { queryChanged() }
     }
     /// The last results stay on screen until new ones arrive.
     @Published private(set) var results: Results?
@@ -25,6 +28,7 @@ final class SearchStore: ObservableObject {
 
     @Published private(set) var recent = RecentSearches()
 
+    private var query = SearchQuery(text: "")
     private static let pageSize = 9
     private static let maxRemembered = 20
     private let delay: Duration
@@ -41,6 +45,7 @@ final class SearchStore: ObservableObject {
     /// Starts over with a ready text, such as a tag, without waiting for more letters.
     func search(for text: String) {
         filters = SearchFilters()
+        order = SearchOrder()
         self.text = text
         if isLoading { search(after: .zero) }
     }
@@ -70,7 +75,10 @@ final class SearchStore: ObservableObject {
     }
 
     private func queryChanged() {
-        let query = query
+        let query = SearchQuery(
+            text: text.trimmingCharacters(in: .whitespacesAndNewlines), filters: filters, order: order)
+        guard query != self.query else { return }
+        self.query = query
         if query.text.isEmpty || remembered.contains(where: { $0.query == query }) {
             stop()
             isLoading = false
@@ -124,11 +132,5 @@ final class SearchStore: ObservableObject {
 
     private func load(_ query: SearchQuery, page: Int) async throws -> [Repo] {
         try await client.searchRepos(query, page: page, pageSize: Self.pageSize)
-    }
-
-    private var query: SearchQuery { makeQuery(text, filters) }
-
-    private func makeQuery(_ text: String, _ filters: SearchFilters) -> SearchQuery {
-        SearchQuery(text: text.trimmingCharacters(in: .whitespacesAndNewlines), filters: filters)
     }
 }

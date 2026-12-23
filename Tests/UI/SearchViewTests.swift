@@ -139,6 +139,22 @@ struct SearchViewTests {
         #expect(store.filters.isEmpty)
     }
 
+    @Test func theArrowReversesTheOrder() async {
+        let store = SearchStore(delay: .zero)
+        let screen = open(store)
+        defer { screen.close() }
+        await screen.waitFor("Sort")
+        #expect(!screen.shows("scending"), "the best matches cannot be reversed")
+        for (field, name) in zip(SearchOrder.Field.allCases, ["By stars", "By forks", "By last update"]) {
+            store.order.field = field
+            await screen.waitFor(name)
+        }
+        await screen.press("Descending")
+        #expect(store.order.isAscending)
+        await screen.press("Ascending")
+        #expect(!store.order.isAscending)
+    }
+
     @Test func anEmptyFilteredAnswerOffersToDropTheFilters() async {
         FakeGitHub.answer { url in
             url.queryValue("q") == "note" ? Samples.page(1...3) : .json(["items": [Any]()])

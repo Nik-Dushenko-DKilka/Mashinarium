@@ -2,9 +2,10 @@ import SwiftUI
 
 struct SearchFilterBar: View {
     @Binding var filters: SearchFilters
+    @Binding var order: SearchOrder
 
     var body: some View {
-        HStack(spacing: 8) {
+        FlowLayout {
             FilterMenu(
                 title: "search.language", anyTitle: "search.anyLanguage", options: SearchFilters.languages,
                 name: { Text(verbatim: $0) }, selection: $filters.language)
@@ -17,9 +18,17 @@ struct SearchFilterBar: View {
             if !filters.isEmpty {
                 IconButton(icon: "xmark", title: "search.clearFilters") { filters = SearchFilters() }
             }
-            Spacer(minLength: 0)
+            FilterMenu(
+                title: "search.sort", anyTitle: "search.bestMatch", options: SearchOrder.Field.allCases,
+                name: { Text($0.title) }, selection: $order.field)
+            if order.field != nil {
+                IconButton(
+                    icon: order.isAscending ? "arrow.up" : "arrow.down",
+                    title: order.isAscending ? "search.ascending" : "search.descending"
+                ) { order.isAscending.toggle() }
+            }
         }
-        .frame(height: 28)  // the same with and without the button
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
@@ -49,7 +58,7 @@ private struct FilterMenu<Option: Hashable>: View {
             .font(.system(size: 12))
             .foregroundStyle(selection != nil || isHovered ? Theme.text : Theme.light)
             .padding(.horizontal, 10)
-            .frame(height: 26)
+            .frame(height: 28)  // as high as the buttons beside it
             .background(Theme.rowFill(selected: selection != nil, hovered: true), in: Capsule())
             .contentShape(Capsule())
         }
@@ -58,6 +67,16 @@ private struct FilterMenu<Option: Hashable>: View {
         .menuIndicator(.hidden)
         .fixedSize()
         .onHover { isHovered = $0 }
+    }
+}
+
+private extension SearchOrder.Field {
+    var title: LocalizedStringKey {
+        switch self {
+        case .stars: "search.byStars"
+        case .forks: "search.byForks"
+        case .updated: "search.byUpdate"
+        }
     }
 }
 

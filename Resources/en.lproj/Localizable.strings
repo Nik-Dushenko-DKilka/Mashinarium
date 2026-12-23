@@ -35,6 +35,13 @@
 "search.recent" = "Recent searches";
 "search.clearRecent" = "Clear recent searches";
 "search.sameTopic" = "Find projects with this topic";
+"search.sort" = "Sort";
+"search.bestMatch" = "Best match";
+"search.byStars" = "By stars";
+"search.byForks" = "By forks";
+"search.byUpdate" = "By last update";
+"search.ascending" = "Ascending, press to reverse";
+"search.descending" = "Descending, press to reverse";
 "list.end" = "Unfortunately, you've seen everything";
 
 /* Saved */

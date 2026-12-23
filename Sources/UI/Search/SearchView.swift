@@ -7,7 +7,7 @@ struct SearchView: View {
     var body: some View {
         VStack(spacing: 0) {
             SearchField(text: $store.text, isLoading: store.isLoading)
-            SearchFilterBar(filters: $store.filters)
+            SearchFilterBar(filters: $store.filters, order: $store.order)
                 .padding(.horizontal, 24)
                 .padding(.vertical, 12)
             if let results = store.results, !results.repos.isEmpty {
