@@ -3,7 +3,7 @@ import SwiftUI
 import Testing
 @testable import Mashinarium
 
-/// Shows a view in a window beyond the screen edge and uses it the way a person would.
+/// Puts a view into a window that nobody sees and uses it the way a person would.
 @MainActor
 final class Screen {
     let window: NSWindow
@@ -11,7 +11,7 @@ final class Screen {
 
     init(_ content: some View, width: CGFloat = 1294, height: CGFloat = 793, language: String = "en") {
         window = NSWindow(
-            contentRect: NSRect(x: -9000, y: -9000, width: width, height: height),
+            contentRect: NSRect(x: 0, y: 0, width: width, height: height),
             styleMask: [.borderless], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
         let view =
@@ -25,17 +25,15 @@ final class Screen {
         let host = NSHostingView(rootView: view)
         host.sizingOptions = []  // the window keeps the size the test asks for
         window.contentView = host
-        window.orderBack(nil)
     }
 
     /// Hosts the view exactly as the app does.
     init(hosting view: NSView) {
         window = NSWindow(
-            contentRect: NSRect(x: -9000, y: -9000, width: 1294, height: 793),
+            contentRect: NSRect(x: 0, y: 0, width: 1294, height: 793),
             styleMask: [.borderless], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
         window.contentView = view
-        window.orderBack(nil)
     }
 
     func close() { window.contentView = nil; window.close() }
@@ -104,6 +102,12 @@ final class Screen {
     /// A real mouse click in the middle of an element.
     func click(_ text: String) async throws {
         let point = try #require(center(text))
+        // Only a window on the screen accepts clicks, so it is there for a moment, fully transparent.
+        window.alphaValue = 0
+        window.ignoresMouseEvents = true
+        window.collectionBehavior = [.transient, .ignoresCycle]
+        window.orderBack(nil)
+        defer { window.orderOut(nil) }
         for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
             window.sendEvent(
                 NSEvent.mouseEvent(
