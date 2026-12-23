@@ -3,7 +3,7 @@ import json
 import os
 import sys
 
-MINIMUM_LINES = 0  # percent; the check fails below it
+MINIMUM_LINES = 90  # percent; the check fails below it
 out = sys.argv[1]
 root = os.path.realpath(".") + "/Sources/"
 
