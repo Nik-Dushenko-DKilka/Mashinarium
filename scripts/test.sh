@@ -1,5 +1,6 @@
 #!/bin/bash
 # Runs all tests and prints how much of the code they cover. Options:
+#   --quality       also break the code on purpose, piece by piece, and count how many faults the tests notice
 #   --filter NAME   run only the tests whose name contains NAME, without statistics
 cd "$(dirname "$0")/.." || exit 1
 ROOT="$PWD"
@@ -58,4 +59,5 @@ finish logic $LOGIC; finish screens $UI
 
 xcrun llvm-profdata merge -sparse "$OUT/logic.profraw" "$OUT/screens.profraw" -o "$OUT/tests.profdata" &&
 xcrun llvm-cov export "$OUT/libMashinarium.dylib" -instr-profile "$OUT/tests.profdata" -summary-only > "$OUT/coverage.json" || exit 1
+if [ "$1" = --quality ]; then python3 scripts/mutate.py "$OUT" "$SCREENS" || exit 1; fi
 python3 scripts/report.py "$OUT"
