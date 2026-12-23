@@ -4,14 +4,17 @@ import Foundation
 @MainActor
 final class SearchStore: ObservableObject {
     struct Results {
-        let query: String
+        let query: SearchQuery
         var repos: [Repo]
         var page = 1
         var hasMore: Bool
     }
 
     @Published var text = "" {
-        didSet { if Self.query(from: text) != Self.query(from: oldValue) { queryChanged() } }
+        didSet { if query != makeQuery(oldValue, filters) { queryChanged() } }
+    }
+    @Published var filters = SearchFilters() {
+        didSet { if filters != oldValue { queryChanged() } }
     }
     /// The last results stay on screen until new ones arrive.
     @Published private(set) var results: Results?
@@ -56,8 +59,8 @@ final class SearchStore: ObservableObject {
     }
 
     private func queryChanged() {
-        let query = Self.query(from: text)
-        if query.isEmpty || remembered.contains(where: { $0.query == query }) {
+        let query = query
+        if query.text.isEmpty || remembered.contains(where: { $0.query == query }) {
             stop()
             isLoading = false
             results = remembered.last { $0.query == query }
@@ -69,7 +72,7 @@ final class SearchStore: ObservableObject {
     private func search(after delay: Duration) {
         stop()
         isLoading = true
-        let query = Self.query(from: text)
+        let query = query
         task = Task {
             do {
                 try await Task.sleep(for: delay)
@@ -102,11 +105,13 @@ final class SearchStore: ObservableObject {
         remembered = (remembered + [new]).suffix(Self.maxRemembered)
     }
 
-    private func load(_ query: String, page: Int) async throws -> [Repo] {
+    private func load(_ query: SearchQuery, page: Int) async throws -> [Repo] {
         try await client.searchRepos(query, page: page, pageSize: Self.pageSize)
     }
 
-    private static func query(from text: String) -> String {
-        text.trimmingCharacters(in: .whitespacesAndNewlines)
+    private var query: SearchQuery { makeQuery(text, filters) }
+
+    private func makeQuery(_ text: String, _ filters: SearchFilters) -> SearchQuery {
+        SearchQuery(text: text.trimmingCharacters(in: .whitespacesAndNewlines), filters: filters)
     }
 }

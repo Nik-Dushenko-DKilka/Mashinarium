@@ -20,6 +20,18 @@
 "search.clear" = "Очистити";
 "search.hint" = "Знайди проєкт за назвою, темою чи описом";
 "search.empty" = "Упс, на жаль, ще ніхто не здогадався до цього";
+"search.language" = "Мова";
+"search.anyLanguage" = "Будь-яка мова";
+"search.stars" = "Зірки";
+"search.anyStars" = "Будь-скільки";
+"search.minStars %@" = "Від %@ зірок";
+"search.created" = "Створено";
+"search.anyTime" = "Будь-коли";
+"search.pastWeek" = "За останній тиждень";
+"search.pastMonth" = "За останній місяць";
+"search.pastYear" = "За останній рік";
+"search.clearFilters" = "Скинути фільтри";
+"search.withoutFilters" = "Шукати без фільтрів";
 "list.end" = "На жаль, ви все переглянули";
 
 /* Saved */

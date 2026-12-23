@@ -7,6 +7,9 @@ struct SearchView: View {
     var body: some View {
         VStack(spacing: 0) {
             SearchField(text: $store.text, isLoading: store.isLoading)
+            SearchFilterBar(filters: $store.filters)
+                .padding(.horizontal, 24)
+                .padding(.vertical, 12)
             if let results = store.results, !results.repos.isEmpty {
                 RepoGrid(repos: results.repos, paging: paging(results), onOpen: onOpen)
                     .id(results.query)  // new results start from the top
@@ -28,7 +31,12 @@ struct SearchView: View {
         } else if store.isLoading {
             Color.clear  // the field already shows the progress
         } else if store.results != nil {
-            Text("search.empty")
+            VStack(spacing: 12) {
+                Text("search.empty")
+                if !store.filters.isEmpty {
+                    Button("search.withoutFilters") { store.filters = SearchFilters() }.font(.system(size: 12))
+                }
+            }
         } else {
             Text("search.hint")
         }

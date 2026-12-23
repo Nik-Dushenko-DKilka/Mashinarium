@@ -36,6 +36,7 @@ struct SearchFieldButton: View {
                 .modifier(SearchFieldFrame(isFocused: false))
         }
         .buttonStyle(.plain)
+        .padding(.bottom, 20)
     }
 }
 
@@ -59,6 +60,5 @@ private struct SearchFieldFrame: ViewModifier {
         .overlay { shape.strokeBorder(isFocused ? Theme.light.opacity(0.6) : Theme.medium.opacity(0.4), lineWidth: 1) }
         .contentShape(shape)
         .padding(.horizontal, 24)
-        .padding(.bottom, 20)
     }
 }

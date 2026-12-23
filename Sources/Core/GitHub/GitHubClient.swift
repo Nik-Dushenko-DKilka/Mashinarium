@@ -14,24 +14,27 @@ struct GitHubClient {
 
     /// Most starred repositories among those created in the last `days` days.
     func popularRepos(days: Int = 7, page: Int, pageSize: Int) async throws -> [Repo] {
-        let since = Date().addingTimeInterval(-Double(days) * 86_400)
-            .formatted(.iso8601.year().month().day())
         let response: SearchResponse = try await get(
             "search/repositories",
             query: [
-                "q": "created:>=\(since)", "sort": "stars", "order": "desc",
+                "q": Self.createdWithin(days: days), "sort": "stars", "order": "desc",
                 "per_page": String(pageSize), "page": String(page),
             ])
         return response.items
     }
 
-    /// Best matches first. GitHub accepts at most 256 letters.
-    func searchRepos(_ text: String, page: Int, pageSize: Int) async throws -> [Repo] {
+    static func createdWithin(days: Int, now: Date = Date()) -> String {
+        let since = now.addingTimeInterval(-Double(days) * 86_400).formatted(.iso8601.year().month().day())
+        return "created:>=\(since)"
+    }
+
+    /// Best matches first.
+    func searchRepos(_ query: SearchQuery, page: Int, pageSize: Int) async throws -> [Repo] {
         do {
             let response: SearchResponse = try await get(
                 "search/repositories",
                 query: [
-                    "q": String(text.prefix(256)), "per_page": String(pageSize), "page": String(page),
+                    "q": query.parameter(), "per_page": String(pageSize), "page": String(page),
                 ])
             return response.items
         } catch GitHubError.rejected {

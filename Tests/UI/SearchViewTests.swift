@@ -90,6 +90,36 @@ struct SearchViewTests {
         await eventually("page 2 arrives") { store.results?.page == 2 }
     }
 
+    @Test(arguments: [
+        ("en", ["Language", "Stars", "Created"], ["Rust", "1,000+ stars", "Past month"]),
+        ("uk", ["Мова", "Зірки", "Створено"], ["Rust", "Від 1,000 зірок", "За останній місяць"]),
+    ])
+    func filtersShowTheirChoice(language: String, names: [String], choices: [String]) async {
+        let store = SearchStore(delay: .zero)
+        let screen = open(store, language: language)
+        defer { screen.close() }
+        for name in names { await screen.waitFor(name) }
+        store.filters = SearchFilters(language: "Rust", minStars: 1000, period: .month)
+        for choice in choices { await screen.waitFor(choice) }
+        #expect(!names.contains { screen.shows($0) })
+        await screen.press(language == "en" ? "Clear filters" : "Скинути фільтри")
+        await screen.waitFor(names[0])
+        #expect(store.filters.isEmpty)
+    }
+
+    @Test func anEmptyFilteredAnswerOffersToDropTheFilters() async {
+        FakeGitHub.answer { url in
+            url.queryValue("q") == "note" ? Samples.page(1...3) : .json(["items": [Any]()])
+        }
+        let store = SearchStore(delay: .zero)
+        store.filters.minStars = 10_000
+        let screen = open(store)
+        defer { screen.close() }
+        store.text = "note"
+        await screen.press("Search without filters")
+        await screen.waitFor("project-1")
+    }
+
     @Test func explainsAnErrorAndTriesAgain() async {
         FakeGitHub.answer { _ in .status(403) }
         let store = SearchStore(delay: .zero)

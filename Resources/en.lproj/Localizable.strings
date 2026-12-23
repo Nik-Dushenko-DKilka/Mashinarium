@@ -20,6 +20,18 @@
 "search.clear" = "Clear";
 "search.hint" = "Find a project by name, topic or description";
 "search.empty" = "Oops, unfortunately nobody has thought of this yet";
+"search.language" = "Language";
+"search.anyLanguage" = "Any language";
+"search.stars" = "Stars";
+"search.anyStars" = "Any number";
+"search.minStars %@" = "%@+ stars";
+"search.created" = "Created";
+"search.anyTime" = "Any time";
+"search.pastWeek" = "Past week";
+"search.pastMonth" = "Past month";
+"search.pastYear" = "Past year";
+"search.clearFilters" = "Clear filters";
+"search.withoutFilters" = "Search without filters";
 "list.end" = "Unfortunately, you've seen everything";
 
 /* Saved */

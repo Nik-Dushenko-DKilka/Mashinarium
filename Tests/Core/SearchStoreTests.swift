@@ -83,10 +83,48 @@ struct SearchStoreTests {
         store.text = "old"
         await eventually("the old search starts") { !FakeGitHub.requests.isEmpty }
         store.text = "new"
-        await eventually("the new answer arrives") { store.results?.query == "new" }
+        await eventually("the new answer arrives") { store.results?.query.text == "new" }
         FakeGitHub.releaseHeld()
         await settle()
-        #expect(store.results?.query == "new" && store.results?.repos.first?.id == 21)
+        #expect(store.results?.query.text == "new" && store.results?.repos.first?.id == 21)
+    }
+
+    // MARK: Filters
+
+    @Test func filtersReachGitHub() async {
+        let store = SearchStore(delay: .zero)
+        store.filters = SearchFilters(language: "C#", minStars: 100, period: .week)
+        await settle()
+        #expect(FakeGitHub.requests.isEmpty && !store.isLoading, "filters alone search nothing")
+        store.text = "note"
+        await eventually("results arrive") { store.results != nil }
+        let weekAgo = Date().addingTimeInterval(-7 * 24 * 60 * 60).formatted(.iso8601.year().month().day())
+        #expect(queries == ["note language:\"C#\" stars:>=100 created:>=\(weekAgo)"])
+    }
+
+    @Test(arguments: [(SearchFilters.Period.week, "2025-06-08"), (.month, "2025-05-16"), (.year, "2024-06-15")])
+    func periodsCountBackFromToday(period: SearchFilters.Period, day: String) {
+        let query = SearchQuery(text: "note", filters: .init(period: period))
+        #expect(query.parameter(now: Samples.date) == "note created:>=\(day)")
+    }
+
+    @Test func longTextLeavesTheFiltersWhole() {
+        let query = SearchQuery(text: String(repeating: "a", count: 300), filters: .init(minStars: 10))
+        #expect(query.parameter() == String(repeating: "a", count: 256) + " stars:>=10")
+    }
+
+    @Test func changingAFilterSearchesAgainAndComingBackIsFree() async {
+        let store = await search("note")
+        store.filters.language = "Go"
+        #expect(store.isLoading && store.results?.query.filters.isEmpty == true, "the old list waits for the new one")
+        await eventually("filtered results arrive") { store.results?.query.filters.language == "Go" }
+        store.loadMore()
+        await eventually("page 2 arrives") { store.results?.page == 2 }
+        #expect(queries.last == "note language:\"Go\"", "the next page keeps the filter")
+        store.filters = SearchFilters()
+        #expect(store.results?.query.filters.isEmpty == true && !store.isLoading)
+        await settle()
+        #expect(FakeGitHub.requests.count == 3)
     }
 
     // MARK: Memory
@@ -94,9 +132,9 @@ struct SearchStoreTests {
     @Test func aRepeatedSearchCostsNothing() async {
         let store = await search("one")
         store.text = "two"
-        await eventually("the second search ends") { store.results?.query == "two" }
+        await eventually("the second search ends") { store.results?.query.text == "two" }
         store.text = "one"
-        #expect(store.results?.query == "one" && !store.isLoading, "at once")
+        #expect(store.results?.query.text == "one" && !store.isLoading, "at once")
         await settle()
         #expect(queries == ["one", "two"])
     }
@@ -105,7 +143,7 @@ struct SearchStoreTests {
         let store = await search("0")
         for index in 1...20 {
             store.text = "\(index)"
-            await eventually("search \(index) ends") { store.results?.query == "\(index)" }
+            await eventually("search \(index) ends") { store.results?.query.text == "\(index)" }
         }
         store.text = "1"
         #expect(!store.isLoading)
@@ -146,7 +184,7 @@ struct SearchStoreTests {
         store.loadMore()
         await eventually("page 2 is requested") { FakeGitHub.requests.count == 2 }
         store.text = "new"
-        await eventually("the new answer arrives") { store.results?.query == "new" }
+        await eventually("the new answer arrives") { store.results?.query.text == "new" }
         FakeGitHub.releaseHeld()
         await settle()
         #expect(store.results?.repos.map(\.id) == Array(21...29))
@@ -170,6 +208,6 @@ struct SearchStoreTests {
         FakeGitHub.answer(Samples.fullPages)
         store.retry()
         #expect(store.error == nil && store.isLoading)
-        await eventually("results arrive") { store.results?.query == "note" }
+        await eventually("results arrive") { store.results?.query.text == "note" }
     }
 }
