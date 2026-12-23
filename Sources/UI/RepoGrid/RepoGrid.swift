@@ -2,6 +2,7 @@ import SwiftUI
 
 struct RepoGrid: View {
     let repos: [Repo]
+    var paging: Paging?
     let onOpen: (Repo) -> Void
 
     private let columns = [GridItem(.adaptive(minimum: 270), spacing: 14)]
@@ -9,8 +10,12 @@ struct RepoGrid: View {
     var body: some View {
         ScrollView {
             LazyVGrid(columns: columns, spacing: 14) {
-                ForEach(repos) { repo in
-                    RepoTile(repo: repo) { onOpen(repo) }
+                Section {
+                    ForEach(repos) { repo in
+                        RepoTile(repo: repo) { onOpen(repo) }
+                    }
+                } footer: {
+                    if let paging { PagingFooter(paging: paging) }
                 }
             }
             .padding(.horizontal, 24)

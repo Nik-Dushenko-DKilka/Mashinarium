@@ -11,12 +11,17 @@ struct DiscoverView: View {
                 emptyState
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                RepoGrid(repos: store.repos, onOpen: onOpen)
+                RepoGrid(repos: store.repos, paging: paging, onOpen: onOpen)
             }
         }
         .frame(maxHeight: .infinity, alignment: .top)
         .padding(.top, Theme.titleBarHeight)
         .task { await store.refreshIfStale() }
+    }
+
+    private var paging: Paging? {
+        guard store.hasMore else { return nil }
+        return Paging(page: store.page, error: store.moreError, loadMore: store.loadMore)
     }
 
     @ViewBuilder private var emptyState: some View {
