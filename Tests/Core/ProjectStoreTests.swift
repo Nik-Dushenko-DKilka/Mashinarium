@@ -42,6 +42,21 @@ struct ProjectStoreTests {
         #expect(FakeGitHub.requests.count == 5)
     }
 
+    @Test func remembersFiftyProjectsAndForgetsTheOldest() async throws {
+        Sandbox.cachePopular([], minutesAgo: 600)
+        for id in 1...50 {
+            DiskCache<ProjectDetails>(name: "project-\(id)").save(.init(date: Date(), value: Samples.details))
+            let file = Sandbox.caches.appending(path: "project-\(id).json")
+            try FileManager.default.setAttributes([.modificationDate: Date().addingTimeInterval(Double(id - 100))], ofItemAtPath: file.path)
+        }
+        await ProjectStore(repo: Samples.repo(50)).load()  // already known: nothing is added or removed
+        #expect(Sandbox.files(in: Sandbox.caches).count == 51)
+
+        await ProjectStore(repo: Samples.repo(51)).load()
+        let files = Set(Sandbox.files(in: Sandbox.caches))
+        #expect(files == Set((2...51).map { "project-\($0).json" } + ["popular.json"]))
+    }
+
     @Test func showsOldDetailsWhileLoadingNewOnes() async {
         cache(hoursAgo: 10)
         FakeGitHub.answer { Samples.project($0).held }
