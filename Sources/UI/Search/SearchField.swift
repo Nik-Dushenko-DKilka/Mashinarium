@@ -7,8 +7,12 @@ struct SearchField: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            TextField("search.placeholder", text: $text, prompt: Text("search.placeholder").foregroundStyle(Theme.light))
+            TextField("search.placeholder", text: $text, prompt: Text(verbatim: ""))
                 .textFieldStyle(.plain)
+                .background(alignment: .leading) {
+                    // The built-in prompt ignores the color and looks like typed text.
+                    if text.isEmpty { Text("search.placeholder").foregroundStyle(Theme.light).accessibilityHidden(true) }
+                }
                 .foregroundStyle(Theme.text)
                 .focused($isFocused)
             if isLoading { ProgressView().controlSize(.small) }
@@ -20,7 +24,11 @@ struct SearchField: View {
             }
         }
         .modifier(SearchFieldFrame(isFocused: isFocused))
-        .onAppear { isFocused = true }
+        .task {
+            // While the section is being switched, the window does not yet accept the field.
+            await Task.yield()
+            isFocused = true
+        }
     }
 }
 
