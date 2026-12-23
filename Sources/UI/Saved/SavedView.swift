@@ -14,7 +14,7 @@ struct SavedView: View {
             if saved.repos.isEmpty {
                 emptyState
             } else {
-                RepoList(repos: saved.repos, onOpen: onOpen)
+                RepoGrid(repos: saved.repos, onOpen: onOpen)
             }
         }
         .frame(maxHeight: .infinity, alignment: .top)

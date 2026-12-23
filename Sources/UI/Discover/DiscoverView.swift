@@ -11,7 +11,7 @@ struct DiscoverView: View {
                 emptyState
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                RepoList(repos: store.repos, onOpen: onOpen)
+                RepoGrid(repos: store.repos, onOpen: onOpen)
             }
         }
         .frame(maxHeight: .infinity, alignment: .top)
