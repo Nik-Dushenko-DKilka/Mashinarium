@@ -13,7 +13,7 @@ struct RepoRow: View {
                     .monospacedDigit()
                     .foregroundStyle(Theme.light)
                     .frame(width: 20, alignment: .trailing)
-                avatar
+                Avatar(url: repo.owner.avatarUrl, size: 36)
                 details
                 Spacer(minLength: 16)
                 Label(repo.stargazersCount.formatted(), systemImage: "star")
@@ -28,17 +28,6 @@ struct RepoRow: View {
         }
         .buttonStyle(.plain)
         .onHover { isHovered = $0 }
-    }
-
-    private var avatar: some View {
-        AsyncImage(url: repo.owner.avatarUrl.appending(queryItems: [.init(name: "s", value: "72")])) {
-            $0.resizable()
-        } placeholder: {
-            Theme.dark
-        }
-        .frame(width: 36, height: 36)
-        .clipShape(RoundedRectangle(cornerRadius: 7))
-        .accessibilityHidden(true)
     }
 
     private var details: some View {

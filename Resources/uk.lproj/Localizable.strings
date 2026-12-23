@@ -16,11 +16,34 @@
 "discover.empty" = "Проєктів не знайдено";
 
 /* Project page */
-"repo.back" = "Назад до списку";
-"repo.openInBrowser" = "Відкрити в браузері";
-"repo.retry" = "Спробувати ще раз";
+"project.back" = "Назад до списку";
+"project.openOnGitHub" = "Відкрити на GitHub";
+"project.retry" = "Спробувати ще раз";
+"project.about" = "Про проєкт";
+"project.highlights" = "Головне";
+"project.requirements" = "Що потрібно";
+"project.screenshots" = "Зображення";
+"project.noDescription" = "Автор ще не додав опису.";
+"project.archived" = "Проєкт в архіві й більше не розвивається.";
+"project.stars" = "Зірки";
+"project.forks" = "Форки";
+"project.watching" = "Спостерігають";
+"project.issues" = "Відкриті питання";
+"project.details" = "Деталі";
+"project.author" = "Автор";
+"project.license" = "Ліцензія";
+"project.licenseMissing" = "Не вказано";
+"project.licenseOther" = "Власна";
+"project.created" = "Створено";
+"project.activity" = "Остання активність";
+"project.release" = "Останній реліз";
+"project.releaseMissing" = "Ще немає";
+"project.website" = "Сайт";
+"project.contributors" = "Контрибʼютори";
+"project.languages" = "Мови";
+"project.commits %lld" = "Комітів: %lld";
 
 /* Errors */
 "error.rateLimited" = "Вичерпано ліміт запитів до GitHub. Спробуй ще раз за кілька хвилин.";
 "error.unavailable" = "Не вдалося завантажити проєкти з GitHub. Перевір зʼєднання і спробуй ще раз.";
-"error.page" = "Не вдалося відкрити сторінку. Перевір зʼєднання і спробуй ще раз.";
+"error.project" = "Не вдалося завантажити частину даних про проєкт.";
