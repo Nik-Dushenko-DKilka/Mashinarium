@@ -7,3 +7,14 @@
 
 /* Menu bar */
 "menu.quit" = "Завершити Mashinarium";
+
+/* Discover */
+"discover.title" = "Популярне на GitHub";
+"discover.subtitle" = "Нові проєкти за останні 7 днів";
+"discover.updated %@" = "Оновлено %@";
+"discover.refresh" = "Оновити";
+"discover.empty" = "Проєктів не знайдено";
+
+/* Errors */
+"error.rateLimited" = "Вичерпано ліміт запитів до GitHub. Спробуй ще раз за кілька хвилин.";
+"error.unavailable" = "Не вдалося завантажити проєкти з GitHub. Перевір зʼєднання і спробуй ще раз.";
