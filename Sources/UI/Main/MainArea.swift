@@ -23,7 +23,7 @@ struct MainArea: View {
                 .disabled(openedRepo != nil)
                 .accessibilityHidden(openedRepo != nil)
             if let repo = openedRepo {
-                RepoPageView(repo: repo) { openedRepo = nil }
+                ProjectView(repo: repo) { openedRepo = nil }
                     .id(repo.id)
             }
         }

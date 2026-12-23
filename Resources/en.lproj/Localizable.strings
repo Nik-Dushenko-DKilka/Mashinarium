@@ -16,11 +16,34 @@
 "discover.empty" = "No projects found";
 
 /* Project page */
-"repo.back" = "Back to list";
-"repo.openInBrowser" = "Open in browser";
-"repo.retry" = "Try again";
+"project.back" = "Back to list";
+"project.openOnGitHub" = "Open on GitHub";
+"project.retry" = "Try again";
+"project.about" = "About";
+"project.highlights" = "Key points";
+"project.requirements" = "Requirements";
+"project.screenshots" = "Images";
+"project.noDescription" = "No description from the author yet.";
+"project.archived" = "This project is archived and no longer developed.";
+"project.stars" = "Stars";
+"project.forks" = "Forks";
+"project.watching" = "Watching";
+"project.issues" = "Open issues";
+"project.details" = "Details";
+"project.author" = "Author";
+"project.license" = "License";
+"project.licenseMissing" = "Not specified";
+"project.licenseOther" = "Custom";
+"project.created" = "Created";
+"project.activity" = "Last activity";
+"project.release" = "Latest release";
+"project.releaseMissing" = "None yet";
+"project.website" = "Website";
+"project.contributors" = "Contributors";
+"project.languages" = "Languages";
+"project.commits %lld" = "Commits: %lld";
 
 /* Errors */
 "error.rateLimited" = "GitHub's request limit has been reached. Try again in a few minutes.";
 "error.unavailable" = "Couldn't load projects from GitHub. Check your connection and try again.";
-"error.page" = "Couldn't open this page. Check your connection and try again.";
+"error.project" = "Some project details couldn't be loaded.";
