@@ -6,16 +6,19 @@ enum GitHubError: Error {
 
 struct GitHubClient {
     static let maxContributors = 100
+    /// GitHub search never returns more than this many results in total.
+    static let maxSearchResults = 1000
 
     private struct SearchResponse: Decodable { let items: [Repo] }
     private struct Watchers: Decodable { let subscribersCount: Int }
 
     /// Most starred repositories among those created in the last `days` days.
-    func popularRepos(days: Int = 7, limit: Int = 10) async throws -> [Repo] {
+    func popularRepos(days: Int = 7, page: Int, pageSize: Int) async throws -> [Repo] {
         let since = Date().addingTimeInterval(-Double(days) * 86_400)
             .formatted(.iso8601.year().month().day())
         let response: SearchResponse = try await get("search/repositories", query: [
-            "q": "created:>=\(since)", "sort": "stars", "order": "desc", "per_page": String(limit),
+            "q": "created:>=\(since)", "sort": "stars", "order": "desc",
+            "per_page": String(pageSize), "page": String(page),
         ])
         return response.items
     }
