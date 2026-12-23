@@ -21,10 +21,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func reloadIfNeeded() {
         guard let name = try? String(contentsOf: devDir.appendingPathComponent("current"), encoding: .utf8),
-              name != loaded else { return }
+            name != loaded
+        else { return }
         loaded = name
         guard let handle = dlopen(devDir.appendingPathComponent(name).path, RTLD_NOW | RTLD_LOCAL),
-              let symbol = dlsym(handle, "makeRootView") else {
+            let symbol = dlsym(handle, "makeRootView")
+        else {
             NSLog("UI load failed: %@", String(cString: dlerror()))
             return
         }
@@ -37,7 +39,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Saves a picture of this window only, for checking the design without screen access.
     private func snapshot() {
         guard let view = window.contentView,
-              let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return }
+            let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds)
+        else { return }
         view.cacheDisplay(in: view.bounds, to: rep)
         try? rep.representation(using: .png, properties: [:])?
             .write(to: devDir.appendingPathComponent("snapshot.png"))
@@ -52,6 +55,7 @@ let menu = NSMenu()
 let item = NSMenuItem()
 menu.addItem(item)
 item.submenu = NSMenu()
-item.submenu?.addItem(withTitle: NSLocalizedString("menu.quit", comment: ""), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+item.submenu?.addItem(
+    withTitle: NSLocalizedString("menu.quit", comment: ""), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
 app.mainMenu = menu
 app.run()

@@ -6,8 +6,10 @@ struct SaveButton: View {
 
     var body: some View {
         let isSaved = saved.contains(repo)
-        IconButton(icon: isSaved ? "bookmark.fill" : "bookmark",
-                   title: isSaved ? "saved.remove" : "saved.add",
-                   isActive: isSaved) { saved.toggle(repo) }
+        IconButton(
+            icon: isSaved ? "bookmark.fill" : "bookmark",
+            title: isSaved ? "saved.remove" : "saved.add",
+            isActive: isSaved
+        ) { saved.toggle(repo) }
     }
 }

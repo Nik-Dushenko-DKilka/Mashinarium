@@ -18,15 +18,19 @@ struct ReadmeDigest: Codable {
 extension ReadmeDigest {
     init(markdown: String, baseURL: URL, knownDescription: String?) {
         let sections = Markdown.sections(in: markdown)
-        self.init(summary: Self.summary(in: sections, knownDescription: knownDescription),
-                  highlights: Self.highlights(in: sections),
-                  requirements: Self.requirements(in: sections),
-                  images: ReadmeImages.find(in: markdown, baseURL: baseURL))
+        self.init(
+            summary: Self.summary(in: sections, knownDescription: knownDescription),
+            highlights: Self.highlights(in: sections),
+            requirements: Self.requirements(in: sections),
+            images: ReadmeImages.find(in: markdown, baseURL: baseURL))
     }
 
     private static func isTechnical(_ section: Markdown.Section) -> Bool {
         // The top heading is the project name, whatever words it has.
-        section.level > 1 && section.title.contains(#/(?i)install|setup|usage|start|try it|build|licen[cs]e|contribut|credit|acknowledg|support|sponsor|docs|documentation|files|scripts|tips|faq|changelog|table of contents|安装|构建|致谢|许可|免责|установка|встановлення/#)
+        section.level > 1
+            && section.title.contains(
+                #/(?i)install|setup|usage|start|try it|build|licen[cs]e|contribut|credit|acknowledg|support|sponsor|docs|documentation|files|scripts|tips|faq|changelog|table of contents|安装|构建|致谢|许可|免责|установка|встановлення/#
+            )
     }
 
     // MARK: Summary
@@ -66,7 +70,9 @@ extension ReadmeDigest {
             let items = section.listItems.filter { isUsefulItem($0) }
             guard items.count >= 2 else { continue }
             var score = 1
-            if section.title.contains(#/(?i)feature|highlight|what it does|overview|goals|why|亮点|特性|功能|можливост|возможност|особенност/#) { score += 3 }
+            if section.title.contains(#/(?i)feature|highlight|what it does|overview|goals|why|亮点|特性|功能|можливост|возможност|особенност/#) {
+                score += 3
+            }
             if index <= 1 { score += 2 }
             if items.filter({ $0.hasPrefix("**") }).count * 2 >= items.count { score += 2 }
             if score > best.score { best = (score, items) }
@@ -95,8 +101,11 @@ extension ReadmeDigest {
         for text in sections.flatMap(\.paragraphs).map(Markdown.plain) {
             for sentence in text.matches(of: #/.+?(?:[.!?](?=\s|$)|$)/#).map({ $0.0.trimmingPrefix(" ") }) where sentence.count <= 180 {
                 if sentence.contains(#/(?i)^requires\b|\byou(['’]ll| will)? need\b/#),
-                   sentence.contains(#/(?i)\d|python|node|macos|linux|windows|docker|rust/#),
-                   !sentence.hasSuffix(":") { return String(sentence) }
+                    sentence.contains(#/(?i)\d|python|node|macos|linux|windows|docker|rust/#),
+                    !sentence.hasSuffix(":")
+                {
+                    return String(sentence)
+                }
             }
         }
         return nil

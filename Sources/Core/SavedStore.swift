@@ -29,7 +29,7 @@ final class SavedStore: ObservableObject {
         do {
             try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
             try JSONEncoder().encode(updated).write(to: url, options: .atomic)
-            repos = updated // the bookmark changes only once it is really stored
+            repos = updated  // the bookmark changes only once it is really stored
         } catch {
             NSLog("Saving projects failed: %@", error.localizedDescription)
         }

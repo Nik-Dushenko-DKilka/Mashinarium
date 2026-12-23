@@ -54,7 +54,8 @@ enum Markdown {
 
     /// Splits by headings after dropping code, tables and HTML.
     static func sections(in markdown: String) -> [Section] {
-        let text = markdown
+        let text =
+            markdown
             .replacing("\r\n", with: "\n")
             .replacing(#/(?ms)^\s*(```|~~~).*?^\s*(```|~~~)\s*$/#, with: "")
             .replacing(#/(?s)<!--.*?-->/#, with: "")
@@ -91,7 +92,8 @@ enum Markdown {
         guard text.count > limit else { return text }
         let head = text.prefix(limit)
         if let end = head.matches(of: #/[.!?](?=\s)|[。！？]/#).last?.range.upperBound,
-           head.distance(from: head.startIndex, to: end) > limit / 3 {
+            head.distance(from: head.startIndex, to: end) > limit / 3
+        {
             return String(head[..<end])
         }
         let cut = head.lastIndex(of: " ") ?? head.endIndex

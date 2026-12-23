@@ -21,8 +21,9 @@ struct DiskCache<Value: Codable> {
     }
 
     func save(_ entry: Entry) {
-        try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(),
-                                                 withIntermediateDirectories: true)
+        try? FileManager.default.createDirectory(
+            at: url.deletingLastPathComponent(),
+            withIntermediateDirectories: true)
         try? JSONEncoder().encode(entry).write(to: url, options: .atomic)
     }
 }

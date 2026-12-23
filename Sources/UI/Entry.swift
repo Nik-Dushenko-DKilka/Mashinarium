@@ -6,7 +6,7 @@ import SwiftUI
 public func makeRootView() -> UnsafeMutableRawPointer {
     let view = MainActor.assumeIsolated {
         let view = NSHostingView(rootView: RootView())
-        view.sizingOptions = [] // the window decides its size, not the content
+        view.sizingOptions = []  // the window decides its size, not the content
         return view
     }
     return Unmanaged.passRetained(view).toOpaque()

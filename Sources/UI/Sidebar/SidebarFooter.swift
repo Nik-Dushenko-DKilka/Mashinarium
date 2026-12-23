@@ -15,7 +15,7 @@ struct SidebarFooter: View {
                 .foregroundStyle(Theme.light)
                 .lineLimit(1)
             Spacer(minLength: 0)
-            IconButton(icon: "gearshape", title: "sidebar.settings") {} // no settings screen yet
+            IconButton(icon: "gearshape", title: "sidebar.settings") {}  // no settings screen yet
         }
         .padding(.leading, 6)
     }
