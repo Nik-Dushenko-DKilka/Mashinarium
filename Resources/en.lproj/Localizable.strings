@@ -1,2 +1,9 @@
+/* Sidebar */
+"sidebar.discover" = "Discover";
+"sidebar.search" = "Search";
+"sidebar.saved" = "Saved";
+"sidebar.settings" = "Settings";
+"sidebar.userPlaceholder" = "User name";
+
 /* Menu bar */
 "menu.quit" = "Quit Mashinarium";
