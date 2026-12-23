@@ -31,6 +31,7 @@
 "project.screenshots" = "Зображення";
 "project.noDescription" = "Автор ще не додав опису.";
 "project.archived" = "Проєкт в архіві й більше не розвивається.";
+"project.adult" = "Контент для дорослих";
 "project.stars" = "Зірки";
 "project.forks" = "Форки";
 "project.watching" = "Спостерігають";

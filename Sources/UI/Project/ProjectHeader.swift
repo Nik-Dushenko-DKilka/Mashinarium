@@ -8,9 +8,12 @@ struct ProjectHeader: View {
             HStack(spacing: 16) {
                 Avatar(url: repo.owner.avatarUrl, size: 60)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(repo.name)
-                        .font(.system(size: 26, weight: .semibold))
-                        .foregroundStyle(Theme.text)
+                    HStack(spacing: 10) {
+                        Text(repo.name)
+                            .font(.system(size: 26, weight: .semibold))
+                            .foregroundStyle(Theme.text)
+                        if repo.isAdult { AdultBadge() }
+                    }
                     Text(repo.owner.login)
                         .font(.system(size: 14))
                         .foregroundStyle(Theme.light)
