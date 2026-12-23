@@ -9,14 +9,13 @@ struct RepoGrid: View {
 
     var body: some View {
         ScrollView {
-            LazyVGrid(columns: columns, spacing: 14) {
-                Section {
+            VStack(spacing: 14) {
+                LazyVGrid(columns: columns, spacing: 14) {
                     ForEach(repos) { repo in
                         RepoTile(repo: repo) { onOpen(repo) }
                     }
-                } footer: {
-                    if let paging { PagingFooter(paging: paging) }
                 }
+                if let paging { PagingFooter(paging: paging) }
             }
             .padding(.horizontal, 24)
             .padding(.bottom, 24)
