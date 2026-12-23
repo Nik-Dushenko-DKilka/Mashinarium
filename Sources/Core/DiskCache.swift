@@ -1,13 +1,19 @@
 import Foundation
 
-/// Last loaded list on disk, so the app opens with content and rarely calls GitHub.
-struct RepoCache {
+/// Keeps loaded data on disk, so the app opens with content and rarely calls GitHub.
+struct DiskCache<Value: Codable> {
     struct Entry: Codable {
         let date: Date
-        let repos: [Repo]
+        let value: Value
+
+        func isFresh(for maxAge: TimeInterval) -> Bool { Date().timeIntervalSince(date) < maxAge }
     }
 
-    private let url = URL.cachesDirectory.appending(path: "Mashinarium/popular.json")
+    private let url: URL
+
+    init(name: String) {
+        url = URL.cachesDirectory.appending(path: "Mashinarium/\(name).json")
+    }
 
     func load() -> Entry? {
         guard let data = try? Data(contentsOf: url) else { return nil }
