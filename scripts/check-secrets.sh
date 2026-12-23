@@ -9,7 +9,7 @@ SECRETS='gh[opsur]_[A-Za-z0-9]{20}|github_pat_[A-Za-z0-9_]{20}|sk-[A-Za-z0-9_-]{
 SECRETS+='|-----BEGIN [A-Z ]*PRIVATE KEY|eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10}|://[^/ :"]+:[^/ @"]+@'
 SECRETS+="|(password|passwd|secret|token|api[_-]?key)[\"']? *[:=] *[\"'][^\"' ]{8,}[\"']"
 PERSONAL='/Users/[a-z][a-z0-9._-]+|/home/[a-z][a-z0-9._-]+|[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}'
-HARMLESS='@users\.noreply\.github\.com|noreply@anthropic\.com'
+HARMLESS='noreply@github\.com|@users\.noreply\.github\.com|noreply@anthropic\.com'
 KEY_FILES='(^|/)(\.env(\..*)?|.*\.(pem|p12|p8|key|mobileprovision|keychain)|id_(rsa|ed25519)|credentials\.json|settings\.local\.json)$'
 
 if [ "$1" = --staged ]; then
