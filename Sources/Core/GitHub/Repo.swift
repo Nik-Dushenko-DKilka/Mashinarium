@@ -32,7 +32,8 @@ struct Repo: Codable, Identifiable {
 
     var websiteURL: URL? {
         guard let homepage, let url = URL(string: homepage),
-              ["http", "https"].contains(url.scheme), url.host() != nil else { return nil }
+            ["http", "https"].contains(url.scheme), url.host() != nil
+        else { return nil }
         return url
     }
 }

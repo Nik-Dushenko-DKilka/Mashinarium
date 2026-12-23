@@ -8,7 +8,8 @@ struct RunButton: View {
     private let shape = RoundedRectangle(cornerRadius: 7)
 
     var body: some View {
-        Button {} label: {
+        Button {
+        } label: {
             Image(systemName: "play.fill")
                 .font(.system(size: 11))
                 .foregroundStyle(Theme.green)

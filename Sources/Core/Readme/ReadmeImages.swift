@@ -9,7 +9,8 @@ enum ReadmeImages {
         var result: [URL] = []
         for (_, source, tag) in (inline + html).sorted(by: { $0.0 < $1.0 }) where !isSmall(tag) {
             guard let url = URL(string: source, relativeTo: baseURL)?.absoluteURL,
-                  isScreenshot(url), !result.contains(url) else { continue }
+                isScreenshot(url), !result.contains(url)
+            else { continue }
             result.append(url)
             if result.count == 3 { break }
         }
@@ -23,9 +24,11 @@ enum ReadmeImages {
 
     private static func isScreenshot(_ url: URL) -> Bool {
         guard url.scheme == "https", let host = url.host() else { return false }
-        let isOnGitHub = host == "raw.githubusercontent.com" || host == "user-images.githubusercontent.com"
+        let isOnGitHub =
+            host == "raw.githubusercontent.com" || host == "user-images.githubusercontent.com"
             || (host == "github.com" && url.path().contains("/assets/"))
-        let isPicture = ["png", "jpg", "jpeg", "gif", "webp"].contains(url.pathExtension.lowercased())
+        let isPicture =
+            ["png", "jpg", "jpeg", "gif", "webp"].contains(url.pathExtension.lowercased())
             || url.path().contains("/assets/") && url.pathExtension.isEmpty
         return isOnGitHub && isPicture && !url.lastPathComponent.contains(#/(?i)logo|icon|badge|avatar/#)
     }

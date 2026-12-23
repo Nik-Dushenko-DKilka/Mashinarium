@@ -12,7 +12,7 @@ struct MainArea: View {
             switch selection {
             case .discover: withProjectPage { DiscoverView(store: popular, onOpen: open) }
             case .saved: withProjectPage { SavedView(onOpen: open) }
-            case .search: Color.clear // not designed yet
+            case .search: Color.clear  // not designed yet
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

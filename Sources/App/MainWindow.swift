@@ -10,14 +10,16 @@ final class MainWindow: NSWindow {
     static func defaultFrame(screen: NSRect, visible: NSRect) -> NSRect {
         let width = min((screen.width * screenShare.width).rounded(), visible.width)
         let height = min((screen.height * screenShare.height).rounded(), visible.height)
-        return NSRect(x: (visible.midX - width / 2).rounded(), y: (visible.midY - height / 2).rounded(),
-                      width: width, height: height)
+        return NSRect(
+            x: (visible.midX - width / 2).rounded(), y: (visible.midY - height / 2).rounded(),
+            width: width, height: height)
     }
 
     init() {
-        super.init(contentRect: NSRect(x: 0, y: 0, width: 960, height: 600),
-                   styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
-                   backing: .buffered, defer: false)
+        super.init(
+            contentRect: NSRect(x: 0, y: 0, width: 960, height: 600),
+            styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
+            backing: .buffered, defer: false)
         title = "Mashinarium"
         titleVisibility = .hidden
         titlebarAppearsTransparent = true
@@ -31,7 +33,7 @@ final class MainWindow: NSWindow {
     override func sendEvent(_ event: NSEvent) {
         if event.type == .leftMouseDown, event.clickCount == 2, isInTopStrip(event.locationInWindow) {
             toggleFill()
-            return // skip the system's own double-click action
+            return  // skip the system's own double-click action
         }
         super.sendEvent(event)
     }

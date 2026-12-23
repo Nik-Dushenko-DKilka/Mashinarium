@@ -18,8 +18,10 @@ struct SidebarRow: View {
             .foregroundStyle(isSelected || isHovered ? Theme.text : Theme.light)
             .padding(.horizontal, 10)
             .frame(height: 32)
-            .background(Theme.rowFill(selected: isSelected, hovered: isHovered),
-                        in: RoundedRectangle(cornerRadius: 7))
+            .background(
+                Theme.rowFill(selected: isSelected, hovered: isHovered),
+                in: RoundedRectangle(cornerRadius: 7)
+            )
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
