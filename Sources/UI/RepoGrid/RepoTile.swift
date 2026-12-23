@@ -45,6 +45,7 @@ struct RepoTile: View {
                     Text(repo.name)
                         .font(.system(size: 14, weight: .semibold))
                         .foregroundStyle(Theme.text)
+                    if repo.isAdult { AdultBadge() }
                 }
                 Text([repo.owner.login, repo.language].compactMap { $0 }.joined(separator: ", "))
                     .font(.system(size: 12))
