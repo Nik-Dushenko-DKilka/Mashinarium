@@ -10,8 +10,19 @@ struct Contributor: Codable, Identifiable {
 }
 
 struct Release: Codable {
+    /// A file attached to the release.
+    struct Asset: Codable, Equatable {
+        let name: String
+        let size: Int
+        let browserDownloadUrl: URL
+        /// "sha256:…"; files uploaded before the summer of 2025 have none.
+        let digest: String?
+    }
+
     let tagName: String
     let publishedAt: Date?
+    /// Missing in answers cached by earlier versions of the app.
+    var assets: [Asset]?
 }
 
 struct LanguageShare: Codable, Identifiable {
