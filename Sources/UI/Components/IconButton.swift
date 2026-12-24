@@ -13,8 +13,10 @@ struct IconButton: View {
                 .font(.system(size: 14))
                 .foregroundStyle(isHovered || isActive ? Theme.text : Theme.light)
                 .frame(width: 28, height: 28)
-                .background(Theme.rowFill(selected: false, hovered: isHovered),
-                            in: RoundedRectangle(cornerRadius: 7))
+                .background(
+                    Theme.rowFill(selected: false, hovered: isHovered),
+                    in: RoundedRectangle(cornerRadius: 7)
+                )
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

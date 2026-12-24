@@ -33,7 +33,7 @@ struct RepoTile: View {
         .overlay(alignment: .topTrailing) {
             if isHovered {
                 RunButton()
-                    .padding(.top, 21.5) // centered on the avatar
+                    .padding(.top, 21.5)  // centered on the avatar
                     .padding(.trailing, 16)
                     .transition(.opacity)
             }

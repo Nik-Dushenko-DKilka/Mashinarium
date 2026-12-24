@@ -16,10 +16,12 @@ struct GitHubClient {
     func popularRepos(days: Int = 7, page: Int, pageSize: Int) async throws -> [Repo] {
         let since = Date().addingTimeInterval(-Double(days) * 86_400)
             .formatted(.iso8601.year().month().day())
-        let response: SearchResponse = try await get("search/repositories", query: [
-            "q": "created:>=\(since)", "sort": "stars", "order": "desc",
-            "per_page": String(pageSize), "page": String(page),
-        ])
+        let response: SearchResponse = try await get(
+            "search/repositories",
+            query: [
+                "q": "created:>=\(since)", "sort": "stars", "order": "desc",
+                "per_page": String(pageSize), "page": String(page),
+            ])
         return response.items
     }
 
@@ -29,16 +31,19 @@ struct GitHubClient {
         async let languages = languages(of: repo)
         async let release = latestRelease(of: repo)
         async let readme = readme(of: repo)
-        return try await ProjectDetails(watchersCount: watchers.subscribersCount,
-                                        contributors: Array(contributors.prefix(8)),
-                                        contributorsCount: contributors.count,
-                                        languages: languages, release: release, readme: readme)
+        return try await ProjectDetails(
+            watchersCount: watchers.subscribersCount,
+            contributors: Array(contributors.prefix(8)),
+            contributorsCount: contributors.count,
+            languages: languages, release: release, readme: readme)
     }
 
     private func contributors(of repo: Repo) async throws -> [Contributor] {
-        let all: [Contributor] = try await get("repos/\(repo.fullName)/contributors", query: [
-            "per_page": String(Self.maxContributors),
-        ])
+        let all: [Contributor] = try await get(
+            "repos/\(repo.fullName)/contributors",
+            query: [
+                "per_page": String(Self.maxContributors)
+            ])
         return all.filter { $0.type != "Bot" }
     }
 
@@ -69,8 +74,9 @@ struct GitHubClient {
             } catch GitHubError.notFound {
                 data = try await load(request("repos/\(repo.fullName)/readme", accept: "application/vnd.github.raw+json"))
             }
-            return ReadmeDigest(markdown: String(decoding: data, as: UTF8.self),
-                                baseURL: base, knownDescription: repo.description)
+            return ReadmeDigest(
+                markdown: String(decoding: data, as: UTF8.self),
+                baseURL: base, knownDescription: repo.description)
         } catch GitHubError.notFound {
             return .empty
         }
