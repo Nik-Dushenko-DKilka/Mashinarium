@@ -37,6 +37,7 @@ struct ProjectScreenshot: View {
                         .contentShape(shape)
                 }
                 .buttonStyle(.plain)
+                .pointer(.zoomIn)
                 .onHover { isHovered = $0 }
                 .help(Text("viewer.open \(String(number))"))
                 .accessibilityLabel(Text("viewer.open \(String(number))"))

@@ -35,14 +35,13 @@ struct ImageViewer: View {
                     }
                     HStack {
                         Spacer()
-                        ViewerButton(icon: "xmark", title: "viewer.close", action: onClose)
+                        ViewerButton(icon: "xmark", title: "viewer.close", isPlain: true, action: onClose)
                             .keyboardShortcut(.cancelAction)
                     }
                 }
                 Spacer()
             }
-            .padding(.horizontal, 16)
-            .padding(.top, 8)
+            .padding([.horizontal, .top], 16)  // the cross sits evenly in the corner
         }
     }
 }
@@ -82,6 +81,8 @@ private struct FullImage: View {
 private struct ViewerButton: View {
     let icon: String
     let title: LocalizedStringKey
+    /// Only the symbol, without the circle behind it.
+    var isPlain = false
     let action: () -> Void
     @State private var isHovered = false
 
@@ -89,9 +90,9 @@ private struct ViewerButton: View {
         Button(action: action) {
             Image(systemName: icon)
                 .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(Theme.text)
+                .foregroundStyle(isPlain && !isHovered ? Theme.light : Theme.text)
                 .frame(width: 40, height: 40)
-                .background(isHovered ? Theme.medium : Theme.dark, in: Circle())
+                .background(isPlain ? .clear : isHovered ? Theme.medium : Theme.dark, in: Circle())
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)

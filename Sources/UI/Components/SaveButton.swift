@@ -11,5 +11,6 @@ struct SaveButton: View {
             title: isSaved ? "saved.remove" : "saved.add",
             isActive: isSaved
         ) { saved.toggle(repo) }
+        .pointer(.hand)
     }
 }
