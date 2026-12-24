@@ -50,7 +50,7 @@ finish() { # name, result
 if [ "$1" = --filter ]; then run chosen --filter "$2"; RESULT=$?; finish chosen $RESULT; exit $RESULT; fi
 
 # The slow suites open windows, so they run next to the others instead of after them.
-SCREENS='NavigationTests|DiscoverViewTests|SearchViewTests|TileTests|ProjectViewTests'
+SCREENS='NavigationTests|DiscoverViewTests|SearchViewTests|TileTests|ProjectViewTests|ImageViewerTests'
 run screens --filter "$SCREENS" & SCREENS_PID=$!
 run logic --skip "$SCREENS"; LOGIC=$?
 wait $SCREENS_PID; UI=$?
