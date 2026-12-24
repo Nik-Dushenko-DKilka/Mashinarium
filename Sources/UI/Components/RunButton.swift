@@ -19,6 +19,7 @@ struct RunButton: View {
                 .contentShape(shape)
         }
         .buttonStyle(.plain)
+        .pointer(.hand)
         .onHover { hovering in
             withAnimation(.easeOut(duration: 0.2)) { isHovered = hovering }
         }

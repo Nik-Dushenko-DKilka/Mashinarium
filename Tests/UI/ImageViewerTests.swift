@@ -74,6 +74,10 @@ struct ImageViewerTests {
         await eventually("the picture shows") { screen.color(x: 400, y: 300)[0] > 200 }
         #expect(screen.color(x: 310, y: 300)[0] > 200 && screen.color(x: 290, y: 300)[0] < 60)
         #expect(screen.color(x: 400, y: 260)[0] > 200 && screen.color(x: 400, y: 240)[0] < 60)
+        // The cross at the top right has no circle behind it.
+        #expect(screen.color(x: 764, y: 22).allSatisfy { $0 < 10 })
+        let cross = try #require(screen.button("Close")).frame, window = screen.window.frame
+        #expect(window.maxX - cross.midX == window.maxY - cross.midY, "as far from the top as from the side")
         try await screen.click(x: 400, y: 300)
         #expect(closed == 0, "the picture itself does nothing")
         try await screen.click(x: 100, y: 300)
