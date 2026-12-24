@@ -10,6 +10,7 @@ struct GitHubClient {
     static let maxSearchResults = 1000
 
     private struct SearchResponse: Decodable { let items: [Repo] }
+    private struct Commit: Decodable { let sha: String }
     private struct Watchers: Decodable { let subscribersCount: Int }
 
     /// Most starred repositories among those created in the last `days` days.
@@ -83,6 +84,11 @@ struct GitHubClient {
         } catch GitHubError.notFound {
             return nil
         }
+    }
+
+    func latestCommit(of repo: Repo) async throws -> String {
+        let commit: Commit = try await get("repos/\(repo.fullName)/commits/HEAD")
+        return commit.sha
     }
 
     /// The raw file host has no hourly API limit, so it is tried first.

@@ -124,3 +124,14 @@
 "app.cannotStore" = "The app could not be saved. Check the free space on your disk.";
 "app.cannotOpen" = "The app is installed, but macOS could not open it.";
 "app.cannotDelete" = "The app could not be moved to the Trash.";
+
+/* Checking projects */
+"scan.newStep" = "New step";
+"scan.purposeTitle" = "What the project does";
+"scan.purposeText" = "Find out what the project promises and what its code really does. Name the entry points, the languages and the parts that run by themselves. Report everything the code does but the description does not mention.";
+"scan.buildTitle" = "Building and dependencies";
+"scan.buildText" = "Check everything that runs while the project is installed or built: scripts, package hooks, plugins, Makefiles and CI files. Look for hidden downloads, commands stored as encoded text, and dependencies with misspelled names, unusual sources or no fixed version.";
+"scan.behaviorTitle" = "Data, network and hidden code";
+"scan.behaviorText" = "Look for access to passwords, keys, browser data, crypto wallets, the clipboard, the camera, the microphone and personal files. List every address the code connects to and what it sends there. Look for autostart, disabled protection, remote control, mining, and unreadable or encrypted code.";
+"scan.reviewTitle" = "Checking the findings";
+"scan.reviewText" = "Open the code behind every finding again and try to prove it wrong. Remove false alarms, correct the severity, and check whether harmless parts turn dangerous together. Then write the final summary.";
