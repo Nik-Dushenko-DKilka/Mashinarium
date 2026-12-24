@@ -11,14 +11,13 @@ The app is in early development.
 - **Discover** shows the most popular projects created in the last seven days.
 - **Search** looks through all public projects on GitHub while you type, by name, description, `#topic` or `@author`. Results can be narrowed by language, stars and age, and sorted by stars, forks or last update.
 - **Project pages** collect the essentials: a short digest of the README, pictures, stars, contributors, languages and the latest release. A click on a picture enlarges it, and the arrow keys lead to the others.
+- **Installing and running.** If the author attached a zip archive with a ready Mac app to the latest release, one click installs, starts or deletes it. Mashinarium asks for permission first, then checks the checksum, the signature and the macOS version the app needs.
 - **Saved** keeps the projects you want to come back to.
 - The interface follows the system language: English or Ukrainian.
 
-The button for launching a project is only a placeholder for now.
-
 ## Privacy
 
-The app needs no account and asks for no password or token. It reads public data from GitHub and loads the pictures a project shows in its README, wherever they are hosted. Saved projects, recent searches and the cache stay on your Mac.
+The app needs no account and asks for no password or token. It reads public data from GitHub and loads the pictures a project shows in its README, wherever they are hosted. Saved projects, recent searches and the cache stay on your Mac. Installed apps live in `~/Library/Application Support/Mashinarium/Apps`. Mashinarium does not check what they do, so install only those whose author you trust.
 
 GitHub limits requests without an account to 60 an hour, and searches to 10 a minute. The app caches what it has loaded and tells you when a limit is reached.
 
@@ -48,7 +47,7 @@ The script builds the app, opens it and reloads the interface whenever a source 
 | Folder | Contents |
 |---|---|
 | `Sources/App` | Start of the app and its window |
-| `Sources/Core` | GitHub requests, README reading, cache and saved projects |
+| `Sources/Core` | GitHub requests, README reading, cache, saved projects and installing apps |
 | `Sources/UI` | Interface |
 | `Resources` | Translations |
 | `Tests` | Tests, arranged like the sources |
