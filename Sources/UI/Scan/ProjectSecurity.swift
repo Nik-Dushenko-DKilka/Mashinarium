@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Checking the project's code and the result of the last check.
+/// The progress of a check and the result of the last one.
 struct ProjectSecurity: View {
     let repo: Repo
     @EnvironmentObject private var scans: ScanStore
@@ -10,7 +10,11 @@ struct ProjectSecurity: View {
         let report = scans.reports[repo.id]
         ProjectSection(title: "scan.title") {
             VStack(alignment: .leading, spacing: 14) {
-                if let report { ScanReportView(report: report) }
+                if let report {
+                    if scans.unchanged.contains(repo.id) { Text("scan.unchanged").foregroundStyle(Theme.light).lineSpacing(3) }
+                    if scans.outdated.contains(repo.id) { Text("scan.outdated").foregroundStyle(Theme.amber).lineSpacing(3) }
+                    ScanReportView(report: report)
+                }
                 if let work = scans.work[repo.id] {
                     HStack(spacing: 12) {
                         ProgressView().controlSize(.small)
@@ -20,11 +24,8 @@ struct ProjectSecurity: View {
                 } else {
                     if let error = scans.errors[repo.id] { Self.message(for: error).lineSpacing(3) }
                     if report == nil { Text("scan.hint").foregroundStyle(Theme.light).lineSpacing(3) }
-                    HStack(spacing: 10) {
-                        ActionButton(title: report == nil ? "scan.start" : "scan.again", icon: "checkmark.shield") { scans.scan(repo) }
-                        if [.notConnected, .noSteps].contains(scans.errors[repo.id]) {
-                            ActionButton(title: "scan.openSettings", action: openSettings)
-                        }
+                    if [.notConnected, .noSteps].contains(scans.errors[repo.id]) {
+                        ActionButton(title: "scan.openSettings", action: openSettings)
                     }
                 }
             }

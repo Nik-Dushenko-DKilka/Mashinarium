@@ -12,7 +12,7 @@ The app is in early development.
 - **Search** looks through all public projects on GitHub while you type, by name, description, `#topic` or `@author`. Results can be narrowed by language, stars and age, and sorted by stars, forks or last update.
 - **Project pages** collect the essentials: a short digest of the README, pictures, stars, contributors, languages and the latest release. A click on a picture enlarges it, and the arrow keys lead to the others.
 - **Installing and running.** If the author attached a zip archive with a ready Mac app to the latest release, one click installs, starts or deletes it. Mashinarium asks for permission first, then checks the checksum, the signature and the macOS version the app needs.
-- **Security check.** With your own [Claude Code](https://code.claude.com/docs/en/setup) installed and signed in, Mashinarium can have a project's code read for signs of malware, step by step, and shows the findings in plain words. The steps and their instructions can be edited in the settings. It is a help, not a guarantee.
+- **Security check.** With your own [Claude Code](https://code.claude.com/docs/en/setup) installed and signed in, Mashinarium can have a project's code read for signs of malware, step by step, and shows the findings in plain words. The steps and their instructions can be edited in the settings. While the project stays unchanged, the saved result is shown again. Before installing a project without a current check, the app says so and offers one. It is a help, not a guarantee.
 - **Saved** keeps the projects you want to come back to.
 - The interface follows the system language: English or Ukrainian.
 

@@ -86,6 +86,28 @@ struct ScanStoreTests {
         #expect(store.errors[1] == .unavailable)
     }
 
+    @Test func onlyNewCodeOrNewSettingsAreCheckedAgain() async throws {
+        try claude.reply("Fine")
+        await scan(ScanStore(claude: claude.tool))
+        #expect(claude.requestCount == 4)
+
+        let offline = ScanStore(claude: ClaudeCode(candidates: []))  // the saved report needs no Claude Code
+        await scan(offline)
+        #expect(offline.unchanged == [1] && offline.errors.isEmpty && offline.reports[1] != nil)
+
+        let store = ScanStore(claude: claude.tool)
+        store.settings.steps[0].instructions += " And look at the icons."
+        await scan(store)
+        #expect(claude.requestCount == 8 && store.unchanged.isEmpty)
+
+        try SampleCode.publish(commit: "fedcba0987654321")
+        await store.refreshReport(of: repo)
+        #expect(store.outdated == [1] && store.currentReport(of: repo) == nil && store.reports[1] != nil)
+        await scan(store)
+        #expect(claude.requestCount == 12 && store.outdated.isEmpty)
+        #expect(store.currentReport(of: repo)?.commit == "fedcba0987654321")
+    }
+
     @Test func withoutClaudeCodeNothingIsDownloaded() async {
         let store = ScanStore(claude: ClaudeCode(candidates: []))
         await scan(store)

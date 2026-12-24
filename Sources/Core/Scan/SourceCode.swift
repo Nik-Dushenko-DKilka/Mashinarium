@@ -5,8 +5,7 @@ struct SourceCode {
     let commit: String
     let folder: URL
 
-    static func fetch(_ repo: Repo, into workshop: URL) async throws -> SourceCode {
-        let commit = try await GitHubClient().latestCommit(of: repo)
+    static func fetch(_ repo: Repo, commit: String, into workshop: URL) async throws -> SourceCode {
         let archive = workshop.appending(path: "code.zip"), unpacked = workshop.appending(path: "code")
         try await Download.file(URL(string: "https://github.com/\(repo.fullName)/archive/\(commit).zip")!, to: archive) { _ in }
         let ditto = URL(fileURLWithPath: "/usr/bin/ditto")

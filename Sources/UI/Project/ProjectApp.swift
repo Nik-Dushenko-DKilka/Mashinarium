@@ -1,10 +1,11 @@
 import SwiftUI
 
-/// Installing, starting and deleting the project's app.
+/// Installing, starting and deleting the project's app, and checking the project.
 struct ProjectApp: View {
     let repo: Repo
     let details: ProjectDetails?
     @EnvironmentObject private var apps: AppsStore
+    @EnvironmentObject private var scans: ScanStore
 
     var body: some View {
         let app = apps.app(of: repo)
@@ -13,16 +14,21 @@ struct ProjectApp: View {
                 WorkRing(work: work).foregroundStyle(Theme.green).accessibilityHidden(true)
                 status(of: work).monospacedDigit().foregroundStyle(Theme.text)
                 ActionButton(title: "app.stop") { apps.stop(repo) }
-            } else if app == nil, isKnownToHaveNoApp {
-                Text("app.none").foregroundStyle(Theme.light)
-            } else {
+            } else if app != nil || !isKnownToHaveNoApp {
                 ActionButton(title: app == nil ? "app.install" : "project.run", icon: app == nil ? "arrow.down" : "play.fill", isMain: true)
                 {
                     apps.run(repo)
                 }
+            }
+            if scans.work[repo.id] == nil {
+                ActionButton(title: "scan.start", icon: "checkmark.shield") { scans.scan(repo) }
+            }
+            if apps.work[repo.id] == nil {
                 if let app {
                     Text("app.version \(app.version)").foregroundStyle(Theme.light)
                     IconButton(icon: "trash", title: "app.delete") { apps.delete(repo) }.pointer(.hand)
+                } else if isKnownToHaveNoApp {
+                    Text("app.none").foregroundStyle(Theme.light).lineLimit(2)
                 }
             }
         }

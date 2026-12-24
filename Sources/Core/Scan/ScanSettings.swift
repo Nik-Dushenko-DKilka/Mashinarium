@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 
 /// One step of the check: what Claude Code should look at, in words the person can change.
@@ -43,6 +44,12 @@ final class ScanSettings: ObservableObject {
     }
 
     var usableSteps: [ScanStep] { steps.filter(\.isUsable) }
+
+    /// Changes together with everything that can change the answer.
+    var fingerprint: String {
+        let parts = [model.rawValue] + usableSteps.flatMap { [$0.title, $0.instructions] }
+        return SHA256.hash(data: Data(parts.joined(separator: "\0").utf8)).map { String(format: "%02x", $0) }.joined()
+    }
 
     func addStep() { steps.append(ScanStep(title: String(localized: "scan.newStep"), instructions: "")) }
     func remove(_ step: ScanStep) { steps.removeAll { $0.id == step.id } }
