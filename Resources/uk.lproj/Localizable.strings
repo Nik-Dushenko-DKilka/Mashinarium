@@ -6,6 +6,17 @@
 "sidebar.userPlaceholder" = "Імʼя користувача";
 
 /* Menu bar */
+"menu.hide" = "Сховати Mashinarium";
+"menu.edit" = "Редагування";
+"menu.undo" = "Скасувати";
+"menu.redo" = "Повторити";
+"menu.cut" = "Вирізати";
+"menu.copy" = "Копіювати";
+"menu.paste" = "Вставити";
+"menu.selectAll" = "Вибрати все";
+"menu.window" = "Вікно";
+"menu.minimize" = "Згорнути";
+"menu.close" = "Закрити";
 "menu.quit" = "Завершити Mashinarium";
 
 /* Discover */

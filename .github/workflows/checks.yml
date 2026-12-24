@@ -65,6 +65,8 @@ jobs:
           persist-credentials: false
       - name: The app itself builds
         run: swiftc -swift-version 5 -target arm64-apple-macosx14.0 -o "$RUNNER_TEMP/app" Sources/App/*.swift
+      - name: The finished app builds
+        run: scripts/build.sh
       - run: scripts/test.sh ${{ inputs.quality && '--quality' || '' }}
       - name: Show the statistics
         if: always()
