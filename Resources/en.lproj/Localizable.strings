@@ -115,6 +115,9 @@
 "app.unpacking" = "Checking and installing…";
 "app.ask %@" = "Install %@?";
 "app.warning" = "This app comes straight from its author. Mashinarium checks only that the file is complete, not what the app does. It can reach your files like any other program. Install it only if you trust the author.";
+"app.unchecked" = "This project has not been checked for viruses";
+"app.responsibility" = "Installation without a current check is at the user’s own risk. By continuing, the user confirms that they understand the possible risks and accept responsibility for the consequences. A check before installation is recommended.";
+"app.confirm" = "Yes, install";
 "app.cancel" = "Cancel";
 "app.understood" = "OK";
 "app.failed %@" = "%@ did not work out";
@@ -153,8 +156,7 @@
 /* Checking projects */
 "scan.title" = "Security";
 "scan.hint" = "Claude Code can read the project’s code and look for signs of malware. It takes a few minutes and uses the limits of your Claude account.";
-"scan.start" = "Check the code";
-"scan.again" = "Check again";
+"scan.start" = "Check for viruses";
 "scan.openSettings" = "Open settings";
 "scan.fetching" = "Downloading the code…";
 "scan.step %@" = "Step %@";
@@ -162,6 +164,8 @@
 "scan.risky" = "There are risks";
 "scan.dangerous" = "Dangerous, do not install";
 "scan.checked %@" = "Checked code: %@";
+"scan.unchanged" = "Nothing has changed in the project since the last check, so this is the saved result.";
+"scan.outdated" = "The project has changed since the last check";
 "scan.limits" = "This is not a guarantee: well hidden malware can be missed. A ready file from the release may also have been built from different code.";
 "scan.notConnected" = "Claude Code is not connected yet.";
 "scan.noSteps" = "All steps of the check are turned off or empty.";

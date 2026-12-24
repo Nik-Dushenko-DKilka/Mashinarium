@@ -50,7 +50,7 @@ enum SampleCode {
     static let commit = "abcdef1234567890"
 
     /// Answers like a project whose code can be downloaded.
-    static func publish() throws {
+    static func publish(release: FakeGitHub.Reply? = nil, commit: String = commit) throws {
         let place = FileManager.default.temporaryDirectory.appending(path: "sample-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: place) }
         let project = place.appending(path: "project-1-abc")
@@ -65,6 +65,7 @@ enum SampleCode {
             switch url.absoluteString {
             case "https://api.github.com/repos/alice/project-1/commits/HEAD": .json(["sha": commit])
             case "https://github.com/alice/project-1/archive/\(commit).zip": .init(body: data)
+            case "https://api.github.com/repos/alice/project-1/releases/latest": release ?? Samples.project(url)
             default: Samples.project(url)
             }
         }

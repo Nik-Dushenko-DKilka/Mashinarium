@@ -2,6 +2,8 @@ import SwiftUI
 
 struct RootView: View {
     @State private var selection: SidebarItem = .discover
+    /// Each menu section remembers its own open project.
+    @State private var opened: [SidebarItem: Repo] = [:]
     @State private var gallery: ImageGallery?
     @StateObject private var apps: AppsStore
 
@@ -22,7 +24,7 @@ struct RootView: View {
             Rectangle()
                 .fill(Theme.divider)
                 .frame(width: 1)
-            MainArea(selection: $selection)
+            MainArea(selection: $selection, opened: $opened)
         }
         .environment(\.openSettings) { selection = .settings }
         .environment(\.openGallery) { gallery = $0 }
@@ -35,15 +37,20 @@ struct RootView: View {
                 ImageViewer(gallery: gallery) { self.gallery = nil }
                     .transition(.opacity)
             } else if hasDialog {
-                AppDialog(apps: apps, report: apps.offer.flatMap { scans.reports[$0.repo.id] })
-                    .onAppear { if let repo = apps.offer?.repo { scans.loadReport(of: repo) } }
-                    .transition(.opacity)
+                AppDialog(apps: apps, scans: scans, onCheck: check).transition(.opacity)
             }
         }
         .animation(.easeOut(duration: 0.15), value: isCovered)
         .background(Theme.background)
         .ignoresSafeArea()
         .environmentObject(scans)
+    }
+
+    /// Shows the project's page, where the check reports its progress.
+    private func check(_ repo: Repo) {
+        if selection == .settings { selection = .discover }
+        opened[selection] = repo
+        scans.scan(repo)
     }
 
     private var hasDialog: Bool { apps.offer != nil || apps.failure != nil }

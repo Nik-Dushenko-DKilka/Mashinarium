@@ -30,6 +30,8 @@ struct ScanReport: Codable, Equatable {
     let commit: String
     let date: Date
     let answer: ScanAnswer
+    /// Which steps and model gave this answer; missing in the first reports.
+    var settings: String?
 
     var verdict: Verdict {
         let severities = answer.findings.map(\.severity)
