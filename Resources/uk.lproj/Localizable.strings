@@ -15,6 +15,35 @@
 "discover.refresh" = "Оновити";
 "discover.empty" = "Проєктів не знайдено";
 
+/* Search */
+"search.placeholder" = "Можна шукати за назвою, описом, #тегом або @автором";
+"search.clear" = "Очистити";
+"search.hint" = "Наприклад: photo editor, #markdown або @apple";
+"search.empty" = "Упс, на жаль, ще ніхто не здогадався до цього";
+"search.language" = "Мова";
+"search.anyLanguage" = "Будь-яка мова";
+"search.stars" = "Зірки";
+"search.anyStars" = "Будь-скільки";
+"search.minStars %@" = "Від %@ зірок";
+"search.created" = "Створено";
+"search.anyTime" = "Будь-коли";
+"search.pastWeek" = "За останній тиждень";
+"search.pastMonth" = "За останній місяць";
+"search.pastYear" = "За останній рік";
+"search.clearFilters" = "Скинути фільтри";
+"search.withoutFilters" = "Шукати без фільтрів";
+"search.recent" = "Останні запити";
+"search.clearRecent" = "Очистити останні запити";
+"search.sameTopic" = "Знайти проєкти з цим тегом";
+"search.sort" = "Сортування";
+"search.bestMatch" = "Найкращий збіг";
+"search.byStars" = "За зірками";
+"search.byForks" = "За форками";
+"search.byUpdate" = "За оновленням";
+"search.ascending" = "За зростанням, натисни, щоб змінити";
+"search.descending" = "За спаданням, натисни, щоб змінити";
+"list.end" = "На жаль, ви все переглянули";
+
 /* Saved */
 "saved.add" = "Зберегти";
 "saved.remove" = "Прибрати зі збереженого";

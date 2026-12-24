@@ -15,6 +15,35 @@
 "discover.refresh" = "Refresh";
 "discover.empty" = "No projects found";
 
+/* Search */
+"search.placeholder" = "Search by name, description, #topic or @author";
+"search.clear" = "Clear";
+"search.hint" = "For example: photo editor, #markdown or @apple";
+"search.empty" = "Oops, unfortunately nobody has thought of this yet";
+"search.language" = "Language";
+"search.anyLanguage" = "Any language";
+"search.stars" = "Stars";
+"search.anyStars" = "Any number";
+"search.minStars %@" = "%@+ stars";
+"search.created" = "Created";
+"search.anyTime" = "Any time";
+"search.pastWeek" = "Past week";
+"search.pastMonth" = "Past month";
+"search.pastYear" = "Past year";
+"search.clearFilters" = "Clear filters";
+"search.withoutFilters" = "Search without filters";
+"search.recent" = "Recent searches";
+"search.clearRecent" = "Clear recent searches";
+"search.sameTopic" = "Find projects with this topic";
+"search.sort" = "Sort";
+"search.bestMatch" = "Best match";
+"search.byStars" = "By stars";
+"search.byForks" = "By forks";
+"search.byUpdate" = "By last update";
+"search.ascending" = "Ascending, press to reverse";
+"search.descending" = "Descending, press to reverse";
+"list.end" = "Unfortunately, you've seen everything";
+
 /* Saved */
 "saved.add" = "Save";
 "saved.remove" = "Remove from saved";

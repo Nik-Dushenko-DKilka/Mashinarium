@@ -2,10 +2,12 @@ import SwiftUI
 
 struct DiscoverView: View {
     @ObservedObject var store: PopularStore
+    let onSearch: () -> Void
     let onOpen: (Repo) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
+            SearchFieldButton(action: onSearch)
             DiscoverHeader(store: store)
             if store.repos.isEmpty {
                 emptyState
@@ -19,9 +21,8 @@ struct DiscoverView: View {
         .task { await store.refreshIfStale() }
     }
 
-    private var paging: Paging? {
-        guard store.hasMore else { return nil }
-        return Paging(page: store.page, error: store.moreError, loadMore: store.loadMore)
+    private var paging: Paging {
+        Paging(page: store.page, hasMore: store.hasMore, error: store.moreError, loadMore: store.loadMore)
     }
 
     @ViewBuilder private var emptyState: some View {

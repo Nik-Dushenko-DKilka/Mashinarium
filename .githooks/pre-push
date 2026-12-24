@@ -1,9 +1,11 @@
 #!/bin/bash
-# Stops a push with secrets anywhere in the new commits.
+# Stops a push with secrets anywhere in the new commits, or with failing tests.
 cd "$(git rev-parse --show-toplevel)" || exit 1
 none=$(git hash-object --stdin < /dev/null | tr '0-9a-f' '0')
+pushed=
 while read -r _ new _ _; do
   [ "$new" = "$none" ] && continue # a deleted branch
+  pushed=1
   scripts/check-secrets.sh "$new --not --remotes=$1" || exit 1
 done
-exit 0
+[ -z "$pushed" ] || scripts/test.sh

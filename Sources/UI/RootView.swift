@@ -10,7 +10,7 @@ struct RootView: View {
             Rectangle()
                 .fill(Theme.divider)
                 .frame(width: 1)
-            MainArea(selection: selection)
+            MainArea(selection: $selection)
         }
         .background(Theme.background)
         .ignoresSafeArea()

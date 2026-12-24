@@ -1,8 +1,9 @@
 import SwiftUI
 
 struct MainArea: View {
-    let selection: SidebarItem
+    @Binding var selection: SidebarItem
     @StateObject private var popular = PopularStore()
+    @StateObject private var search = SearchStore()
     @StateObject private var saved = SavedStore()
     /// Each menu section remembers its own open project.
     @State private var opened: [SidebarItem: Repo] = [:]
@@ -10,13 +11,19 @@ struct MainArea: View {
     var body: some View {
         Group {
             switch selection {
-            case .discover: withProjectPage { DiscoverView(store: popular, onOpen: open) }
+            case .discover: withProjectPage { DiscoverView(store: popular, onSearch: { selection = .search }, onOpen: open) }
             case .saved: withProjectPage { SavedView(onOpen: open) }
-            case .search: Color.clear  // not designed yet
+            case .search: withProjectPage { SearchView(store: search, onOpen: open) }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .environmentObject(saved)
+    }
+
+    private func showSearch(for text: String) {
+        search.search(for: text)
+        opened[.search] = nil  // the results, not a project opened there before
+        selection = .search
     }
 
     private func open(_ repo: Repo) { opened[selection] = repo }
@@ -30,7 +37,7 @@ struct MainArea: View {
                 .disabled(repo != nil)
                 .accessibilityHidden(repo != nil)
             if let repo {
-                ProjectView(repo: repo) { opened[selection] = nil }
+                ProjectView(repo: repo, onSearch: showSearch) { opened[selection] = nil }
                     .id(repo.id)
             }
         }

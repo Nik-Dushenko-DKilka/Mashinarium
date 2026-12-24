@@ -2,6 +2,9 @@ import Foundation
 
 @MainActor
 final class ProjectStore: ObservableObject {
+    /// A visited project takes 1–4 KB on disk, so this many stay below 200 KB.
+    static let maxCachedProjects = 50
+
     @Published private(set) var details: ProjectDetails?
     @Published private(set) var isLoading = false
     @Published private(set) var error: GitHubError?
@@ -29,6 +32,7 @@ final class ProjectStore: ObservableObject {
             let loaded = try await client.details(of: repo)
             details = loaded
             cache.save(.init(date: Date(), value: loaded))
+            DiskCacheFolder.trim(prefix: "project-", to: Self.maxCachedProjects)
         } catch {
             if Task.isCancelled { return }
             self.error = error as? GitHubError ?? .unavailable
