@@ -79,10 +79,10 @@ struct NavigationTests {
         let screen = Screen(RootView())
         defer { screen.close() }
         await screen.waitFor("project-1")
-        let tile = screen.color(x: 300, y: 300), background = screen.color(x: 700, y: 10)
+        let tile = screen.color(x: 300, y: 270), background = screen.color(x: 700, y: 10)
         #expect(tile != background)
         await screen.press("project-1,")
         await screen.waitFor("Back to list")
-        #expect(screen.color(x: 300, y: 300) == background)
+        #expect(screen.color(x: 300, y: 270) == background)
     }
 }

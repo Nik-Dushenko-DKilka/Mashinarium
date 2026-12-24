@@ -44,11 +44,11 @@ struct TileTests {
         let screen = show(Samples.repo(1), Samples.repo(2))
         defer { screen.close() }
         await screen.waitFor("project-1")
-        #expect(!screen.shows("Run project"))
+        #expect(!screen.shows("Install and run"))
         try await screen.hover("project-1,")
-        #expect(screen.elements.filter { $0.text == "Run project" }.count == 1)
+        #expect(screen.elements.filter { $0.text == "Install and run" }.count == 1)
         try await screen.moveAway()
-        #expect(!screen.shows("Run project"))
+        #expect(!screen.shows("Install and run"))
     }
 
     @Test func theRunButtonDoesNotOpenTheProject() async throws {
@@ -57,9 +57,9 @@ struct TileTests {
         defer { screen.close() }
         await screen.waitFor("project-1")
         try await screen.hover("project-1,")
-        try await screen.hover("Run project")
-        #expect(screen.shows("Run project"), "it stays while the pointer is on it")
-        try await screen.click("Run project")
+        try await screen.hover("Install and run")
+        #expect(screen.shows("Install and run"), "it stays while the pointer is on it")
+        try await screen.click("Install and run")
         #expect(opened == 0)
         try await screen.click("project-1,")
         #expect(opened == 1)
