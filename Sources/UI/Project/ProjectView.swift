@@ -50,8 +50,11 @@ struct ProjectView: View {
     }
 
     private var main: some View {
-        ProjectAbout(readme: store.details?.readme, hasDescription: repo.description != nil)
-            .frame(maxWidth: .infinity, alignment: .leading)
+        VStack(alignment: .leading, spacing: 28) {
+            ProjectSecurity(repo: repo)
+            ProjectAbout(readme: store.details?.readme, hasDescription: repo.description != nil)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var side: some View {

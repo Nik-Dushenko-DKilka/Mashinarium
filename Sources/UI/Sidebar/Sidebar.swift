@@ -5,11 +5,11 @@ struct Sidebar: View {
 
     var body: some View {
         VStack(spacing: 2) {
-            ForEach(SidebarItem.allCases) { item in
+            ForEach(SidebarItem.menu) { item in
                 SidebarRow(item: item, isSelected: item == selection) { selection = item }
             }
             Spacer(minLength: 0)
-            SidebarFooter()
+            SidebarFooter(isInSettings: selection == .settings) { selection = .settings }
         }
         .padding(.horizontal, 10)
         .padding(.top, Theme.titleBarHeight)

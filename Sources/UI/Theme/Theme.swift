@@ -14,6 +14,7 @@ enum Theme {
 
     /// Accents, muted to sit with the grays.
     static let red = Color(hex: 0xD0726C)
+    static let amber = Color(hex: 0xD0A96C)
     static let green = Color(hex: 0x7FB58A)
 
     static let divider = dark
