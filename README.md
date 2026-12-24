@@ -10,7 +10,7 @@ The app is in early development.
 
 - **Discover** shows the most popular projects created in the last seven days.
 - **Search** looks through all public projects on GitHub while you type, by name, description, `#topic` or `@author`. Results can be narrowed by language, stars and age, and sorted by stars, forks or last update.
-- **Project pages** collect the essentials: a short digest of the README, pictures, stars, contributors, languages and the latest release.
+- **Project pages** collect the essentials: a short digest of the README, pictures, stars, contributors, languages and the latest release. A click on a picture enlarges it, and the arrow keys lead to the others.
 - **Saved** keeps the projects you want to come back to.
 - The interface follows the system language: English or Ukrainian.
 

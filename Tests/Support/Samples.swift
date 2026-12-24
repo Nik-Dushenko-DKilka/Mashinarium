@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 @testable import Mashinarium
 
 enum Samples {
@@ -75,6 +75,17 @@ enum Samples {
         case let path where path.hasPrefix("/repos/"): .json(["subscribers_count": 42])
         default: .status(404)
         }
+    }
+
+    /// A plain red picture.
+    static func picture(width: Int, height: Int) -> Data {
+        let image = NSBitmapImageRep(
+            bitmapDataPlanes: nil, pixelsWide: width, pixelsHigh: height, bitsPerSample: 8, samplesPerPixel: 4,
+            hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
+        let context = NSGraphicsContext(bitmapImageRep: image)!.cgContext
+        context.setFillColor(CGColor(srgbRed: 1, green: 0, blue: 0, alpha: 1))
+        context.fill(CGRect(x: 0, y: 0, width: width, height: height))
+        return image.representation(using: .png, properties: [:])!
     }
 
     static let details = ProjectDetails(

@@ -139,7 +139,7 @@ struct ProjectViewTests {
         for (name, reply, height) in [("good", FakeGitHub.Reply(body: png), 300...340), ("broken", .status(404), 0...10)] {
             FakeGitHub.answer { _ in reply }
             let url = URL(string: "https://raw.githubusercontent.com/a/\(name).png")!
-            let view = NSHostingView(rootView: ProjectScreenshot(url: url).frame(width: 680))
+            let view = NSHostingView(rootView: ProjectScreenshots(urls: [url]).frame(width: 680))
             let screen = Screen(hosting: view)
             #expect(view.fittingSize.height == 200, "space is kept while loading")
             await eventually("\(name) picture settles") { height.contains(Int(view.fittingSize.height)) }
