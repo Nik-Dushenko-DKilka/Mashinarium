@@ -1,7 +1,10 @@
 import SwiftUI
 
-enum SidebarItem: CaseIterable, Identifiable {
-    case discover, search, saved
+enum SidebarItem: Identifiable {
+    case discover, search, saved, settings
+
+    /// The settings have their own button below the menu.
+    static let menu: [SidebarItem] = [.discover, .search, .saved]
 
     var id: Self { self }
 
@@ -10,6 +13,7 @@ enum SidebarItem: CaseIterable, Identifiable {
         case .discover: "sidebar.discover"
         case .search: "sidebar.search"
         case .saved: "sidebar.saved"
+        case .settings: "sidebar.settings"
         }
     }
 
@@ -18,6 +22,7 @@ enum SidebarItem: CaseIterable, Identifiable {
         case .discover: "square.grid.2x2"
         case .search: "magnifyingglass"
         case .saved: "bookmark"
+        case .settings: "gearshape"
         }
     }
 }
