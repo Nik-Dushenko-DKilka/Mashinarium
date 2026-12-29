@@ -77,7 +77,7 @@ struct GitHubClient {
             .prefix(6).map { $0 }
     }
 
-    private func latestRelease(of repo: Repo) async throws -> Release? {
+    func latestRelease(of repo: Repo) async throws -> Release? {
         do {
             return try await get("repos/\(repo.fullName)/releases/latest")
         } catch GitHubError.notFound {
