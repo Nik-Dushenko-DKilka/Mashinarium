@@ -13,8 +13,19 @@ struct CodeScanner: Sendable {
         Only read files; nothing may be run. The check has several steps and you do one of them. Return the complete list of findings so \
         far: keep the earlier ones unless you have read the code and know that they are wrong, and merge repeats.
 
-        Severity: "high" harms the person or steals from them; "medium" is a real risk without a good explanation; "low" is worth knowing, \
-        but no sign of bad intent. Ordinary bugs are not findings. Give file paths relative to the project.
+        Work thoroughly: a superficial look is not a check. Open and read the code itself, long files in parts, and follow it to where \
+        something is really done. File names, the description, a search without a match or the words of an earlier step prove nothing. Do \
+        not stop early because the project looks harmless. When code that matters could not be read, name it in the summary and say why; \
+        never write that nothing was found without saying what is missing.
+
+        Severity: "high" harms the person or steals from them; "medium" is a concrete sign of harm or hiding without a good \
+        explanation; "low" is a weaker sign of the same.
+
+        What a program openly does for its promised function is not a finding, however powerful it is: updating itself from its own \
+        project, starting with the system, keyboard shortcuts, reading local data of other programs to show it, changing settings when the \
+        person asks for it, connecting to services. It becomes a finding when the code hides it, goes beyond the function or secretly sends \
+        personal data away. Mention strong access in the summary instead. Ordinary bugs, and dangers that need somebody else to be hacked \
+        first, are not findings either. An empty list is a good answer when nothing harmful was found. Give file paths relative to the project.
 
         Write for someone who does not read code: short, plain sentences, in this language: \(language). In the summary, say in at most \
         three sentences what the project does and what matters most. Never call the project safe; say only what was or was not found.

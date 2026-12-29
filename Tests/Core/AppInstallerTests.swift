@@ -73,12 +73,9 @@ struct AppInstallerTests {
     }
 
     @Test func leavesNoTemporaryFiles() async throws {
-        func leftovers() -> [String] {
-            Sandbox.files(in: FileManager.default.temporaryDirectory).filter { $0.hasPrefix("mashinarium-") }
-        }
-        let before = leftovers()
+        let before = Sandbox.leftovers()
         try await install(SampleApp.archive())
         _ = try? await install(Data("broken".utf8))
-        #expect(leftovers() == before)
+        await Sandbox.expectNoLeftovers(besides: before)
     }
 }

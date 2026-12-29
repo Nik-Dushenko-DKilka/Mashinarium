@@ -20,14 +20,14 @@ struct ScanStoreTests {
 
     @Test func everyStepSeesTheEarlierFindings() async throws {
         try claude.reply("First look", .high, .low)
-        try claude.reply("All in all", .low, .medium, toStep: 4)
+        try claude.reply("All in all", .low, .medium, toStep: 6)
         let store = ScanStore(claude: claude.tool)
         await scan(store)
         let report = try #require(store.reports[1])
-        #expect(store.errors.isEmpty && claude.requestCount == 4)
+        #expect(store.errors.isEmpty && claude.requestCount == 6)
         #expect(
             !claude.note("request-1").contains("earlier steps") && claude.note("request-1").contains(store.settings.steps[0].instructions))
-        #expect(claude.note("request-2").contains("First look") && claude.note("request-4").contains("A high thing"))
+        #expect(claude.note("request-2").contains("First look") && claude.note("request-6").contains("A high thing"))
         #expect(report.commit == SampleCode.commit && report.answer.summary == "All in all", "the last step has the last word")
         #expect(report.verdict == .risky && report.findings.map(\.severity) == [.medium, .low], "the worst come first")
 
@@ -38,26 +38,28 @@ struct ScanStoreTests {
 
     @Test func claudeCodeMayOnlyReadTheProject() async throws {
         try claude.reply("Fine")
+        let before = Sandbox.leftovers()
         let store = ScanStore(claude: claude.tool)
         store.settings.model = .haiku
         await scan(store)
         let arguments = claude.note("arguments")
         for part in [
             "--tools\nRead,Grep,Glob\n", "--restricted\n", "--safe-mode\n", "dontAsk", "--setting-sources\n\n", "--strict-mcp-config",
-            "haiku", "in this language: English",
+            "haiku", "in this language: English", "a superficial look is not a check",
+            "openly does for its promised function is not a finding",
         ] {
             #expect(arguments.contains(part), "\(part)")
         }
         let files = claude.note("files")
         #expect(files.contains("main.sh") && !files.contains("link"), "links could lead out of the project")
         #expect(store.reports[1]?.verdict == .nothingFound)
-        #expect(!Sandbox.files(in: FileManager.default.temporaryDirectory).contains { $0.hasPrefix("mashinarium-scan-") })
+        await Sandbox.expectNoLeftovers(besides: before)
     }
 
     @Test func onlyChosenStepsRun() async throws {
         try claude.reply("Fine")
         let store = ScanStore(claude: claude.tool)
-        for index in 1...3 { store.settings.steps[index].isOn = false }
+        for index in 1...5 { store.settings.steps[index].isOn = false }
         await scan(store)
         #expect(claude.requestCount == 1 && store.reports[1] != nil)
         store.settings.steps[0].instructions = "  \n"
@@ -89,7 +91,7 @@ struct ScanStoreTests {
     @Test func onlyNewCodeOrNewSettingsAreCheckedAgain() async throws {
         try claude.reply("Fine")
         await scan(ScanStore(claude: claude.tool))
-        #expect(claude.requestCount == 4)
+        #expect(claude.requestCount == 6)
 
         let offline = ScanStore(claude: ClaudeCode(candidates: []))  // the saved report needs no Claude Code
         await scan(offline)
@@ -98,13 +100,13 @@ struct ScanStoreTests {
         let store = ScanStore(claude: claude.tool)
         store.settings.steps[0].instructions += " And look at the icons."
         await scan(store)
-        #expect(claude.requestCount == 8 && store.unchanged.isEmpty)
+        #expect(claude.requestCount == 12 && store.unchanged.isEmpty)
 
         try SampleCode.publish(commit: "fedcba0987654321")
         await store.refreshReport(of: repo)
         #expect(store.outdated == [1] && store.lastCheck(of: repo) == .codeChanged && store.reports[1] != nil)
         await scan(store)
-        #expect(claude.requestCount == 12 && store.outdated.isEmpty)
+        #expect(claude.requestCount == 18 && store.outdated.isEmpty)
         let report = try #require(store.reports[1])
         #expect(report.commit == "fedcba0987654321" && store.lastCheck(of: repo) == .current(report))
     }
@@ -143,7 +145,7 @@ struct ScanStoreTests {
         let store = ScanStore(claude: claude.tool)
         store.scan(repo)
         await eventually("the first step runs", within: 10) { claude.requestCount == 1 }
-        #expect(store.work[1] == .step(1, of: 4, store.settings.steps[0].title))
+        #expect(store.work[1] == .step(1, of: 6, store.settings.steps[0].title))
         store.scan(repo)  // a second press changes nothing
         store.stop(repo)
         await eventually("it stops") { store.work.isEmpty }

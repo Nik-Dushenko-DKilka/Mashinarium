@@ -13,8 +13,10 @@ struct ScanStep: Codable, Equatable, Identifiable {
     static var defaults: [ScanStep] {
         [
             ScanStep(title: String(localized: "scan.purposeTitle"), instructions: String(localized: "scan.purposeText")),
-            ScanStep(title: String(localized: "scan.buildTitle"), instructions: String(localized: "scan.buildText")),
-            ScanStep(title: String(localized: "scan.behaviorTitle"), instructions: String(localized: "scan.behaviorText")),
+            ScanStep(title: String(localized: "scan.fullTitle"), instructions: String(localized: "scan.fullText")),
+            ScanStep(title: String(localized: "scan.harmTitle"), instructions: String(localized: "scan.harmText")),
+            ScanStep(title: String(localized: "scan.dataTitle"), instructions: String(localized: "scan.dataText")),
+            ScanStep(title: String(localized: "scan.hiddenTitle"), instructions: String(localized: "scan.hiddenText")),
             ScanStep(title: String(localized: "scan.reviewTitle"), instructions: String(localized: "scan.reviewText")),
         ]
     }
@@ -47,7 +49,7 @@ final class ScanSettings: ObservableObject {
 
     /// Changes together with everything that can change the answer.
     var fingerprint: String {
-        let parts = [model.rawValue] + usableSteps.flatMap { [$0.title, $0.instructions] }
+        let parts = [model.rawValue, CodeScanner.rules(language: "")] + usableSteps.flatMap { [$0.title, $0.instructions] }
         return SHA256.hash(data: Data(parts.joined(separator: "\0").utf8)).map { String(format: "%02x", $0) }.joined()
     }
 
