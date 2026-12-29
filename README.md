@@ -32,12 +32,13 @@ cd Mashinarium
 scripts/dev.sh
 ```
 
-The script builds the app, opens it and reloads the interface whenever a source file changes. There is no ready-made download yet.
+The script builds the app, opens it and reloads the interface whenever a source file changes. There is no ready-made download yet, but `scripts/build.sh ~/Desktop` puts the finished app on your desktop.
 
 ## Development
 
 | Command | What it does |
 |---|---|
+| `scripts/build.sh` | Builds the finished app. Name a folder to put it there. |
 | `scripts/setup.sh` | Turns on the checks before every commit and push. Run it once after cloning. |
 | `scripts/test.sh` | Runs all tests and prints the coverage. |
 | `scripts/test.sh --quality` | Also breaks the code on purpose and counts how many faults the tests notice. Takes several minutes. |
