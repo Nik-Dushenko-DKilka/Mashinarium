@@ -21,6 +21,17 @@ enum Sandbox {
     static func files(in folder: URL) -> [String] {
         ((try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []).sorted()
     }
+
+    /// Folders the app has made for work in progress.
+    static func leftovers() -> Set<String> {
+        Set(files(in: FileManager.default.temporaryDirectory).filter { $0.hasPrefix("mashinarium-") })
+    }
+
+    /// The screen tests run at the same time and share the folder, but whatever they put there also goes away.
+    static func expectNoLeftovers(besides before: Set<String>, at location: SourceLocation = #_sourceLocation) async {
+        let new = leftovers().subtracting(before)
+        await eventually("the temporary files are deleted", within: 10, at: location) { new.isDisjoint(with: leftovers()) }
+    }
 }
 
 /// Waits until something becomes true; fails the test when it does not.

@@ -38,6 +38,7 @@ struct ScanStoreTests {
 
     @Test func claudeCodeMayOnlyReadTheProject() async throws {
         try claude.reply("Fine")
+        let before = Sandbox.leftovers()
         let store = ScanStore(claude: claude.tool)
         store.settings.model = .haiku
         await scan(store)
@@ -45,13 +46,14 @@ struct ScanStoreTests {
         for part in [
             "--tools\nRead,Grep,Glob\n", "--restricted\n", "--safe-mode\n", "dontAsk", "--setting-sources\n\n", "--strict-mcp-config",
             "haiku", "in this language: English", "a superficial look is not a check",
+            "openly does for its promised function is not a finding",
         ] {
             #expect(arguments.contains(part), "\(part)")
         }
         let files = claude.note("files")
         #expect(files.contains("main.sh") && !files.contains("link"), "links could lead out of the project")
         #expect(store.reports[1]?.verdict == .nothingFound)
-        #expect(!Sandbox.files(in: FileManager.default.temporaryDirectory).contains { $0.hasPrefix("mashinarium-scan-") })
+        await Sandbox.expectNoLeftovers(besides: before)
     }
 
     @Test func onlyChosenStepsRun() async throws {
