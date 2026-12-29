@@ -5,8 +5,6 @@ struct AppDialog: View {
     @ObservedObject var apps: AppsStore
     @ObservedObject var scans: ScanStore
     let onCheck: (Repo) -> Void
-    /// Installing waits until it is known whether the last check is still valid.
-    @State private var isReportKnown = false
 
     var body: some View {
         ZStack {
@@ -15,45 +13,15 @@ struct AppDialog: View {
                 .onTapGesture(perform: close)
             VStack(alignment: .leading, spacing: 14) {
                 if let failure = apps.failure {
-                    title("app.failed \(failure.repo.name)")
+                    DialogTitle(text: "app.failed \(failure.repo.name)")
                     Self.message(for: failure.error)
                     HStack {
                         Spacer()
                         ActionButton(title: "app.understood", action: close).keyboardShortcut(.cancelAction)
                     }
                 } else if let offer = apps.offer {
-                    title("app.ask \(offer.repo.name)")
-                    Text(verbatim: "\(offer.repo.fullName), \(offer.version), \(offer.asset.size.formatted(.byteCount(style: .file)))")
-                        .foregroundStyle(Theme.light)
-                    let report = scans.currentReport(of: offer.repo)
-                    if let verdict = report?.verdict {
-                        Label(verdict.title, systemImage: verdict.icon).fontWeight(.semibold).foregroundStyle(verdict.color)
-                        Text("app.warning")
-                    } else {
-                        Label(
-                            scans.reports[offer.repo.id] == nil ? "app.unchecked" : "scan.outdated", systemImage: "exclamationmark.shield"
-                        )
-                        .fontWeight(.semibold)
-                        .foregroundStyle(Theme.amber)
-                        Text("app.responsibility")
-                    }
-                    HStack(spacing: 10) {
-                        Spacer()
-                        ActionButton(title: "app.cancel", action: close).keyboardShortcut(.cancelAction)
-                        if report == nil {
-                            ActionButton(title: "scan.start", isMain: true) {
-                                apps.declineOffer()
-                                onCheck(offer.repo)
-                            }
-                        }
-                        ActionButton(title: "app.confirm", isMain: report?.verdict == .nothingFound, action: apps.acceptOffer)
-                            .disabled(!isReportKnown)
-                            .opacity(isReportKnown ? 1 : 0.5)
-                    }
-                    .task {
-                        await scans.refreshReport(of: offer.repo)
-                        isReportKnown = true
-                    }
+                    OfferView(offer: offer, apps: apps, scans: scans, onCheck: onCheck)
+                        .id(offer.repo.id)  // the next question starts from the beginning
                 }
             }
             .font(.system(size: 13))
@@ -70,10 +38,6 @@ struct AppDialog: View {
         if apps.failure != nil { apps.dismissFailure() } else { apps.declineOffer() }
     }
 
-    private func title(_ key: LocalizedStringKey) -> some View {
-        Text(key).font(.system(size: 16, weight: .semibold)).accessibilityAddTraits(.isHeader)
-    }
-
     static func message(for error: AppError) -> Text {
         switch error {
         case .noApp: Text("app.none")
@@ -85,5 +49,74 @@ struct AppDialog: View {
         case .cannotOpen: Text("app.cannotOpen")
         case .cannotDelete: Text("app.cannotDelete")
         }
+    }
+}
+
+private struct DialogTitle: View {
+    let text: LocalizedStringKey
+
+    var body: some View { Text(text).font(.system(size: 16, weight: .semibold)).accessibilityAddTraits(.isHeader) }
+}
+
+/// The question before an app is installed, with what is known about the project's safety.
+private struct OfferView: View {
+    let offer: AppsStore.Offer
+    @ObservedObject var apps: AppsStore
+    @ObservedObject var scans: ScanStore
+    let onCheck: (Repo) -> Void
+    /// Installing waits until it is known whether the last check is still valid.
+    @State private var isCheckKnown = false
+
+    var body: some View {
+        let check = scans.lastCheck(of: offer.repo)
+        VStack(alignment: .leading, spacing: 14) {
+            DialogTitle(text: "app.ask \(offer.repo.name)")
+            Text(verbatim: "\(offer.repo.fullName), \(offer.version), \(offer.asset.size.formatted(.byteCount(style: .file)))")
+                .foregroundStyle(Theme.light)
+            if isCheckKnown {
+                explanation(of: check)
+            } else {
+                Text("app.comparing").foregroundStyle(Theme.light)
+            }
+            HStack(spacing: 10) {
+                Spacer()
+                ActionButton(title: "app.cancel", action: apps.declineOffer).keyboardShortcut(.cancelAction)
+                if isCheckKnown, verdict(of: check) == nil {
+                    ActionButton(title: "scan.start", isMain: true) {
+                        apps.declineOffer()
+                        onCheck(offer.repo)
+                    }
+                }
+                ActionButton(title: "app.confirm", isMain: isCheckKnown && verdict(of: check) == .nothingFound, action: apps.acceptOffer)
+                    .disabled(!isCheckKnown)
+                    .opacity(isCheckKnown ? 1 : 0.5)
+            }
+        }
+        .task {
+            await scans.refreshReport(of: offer.repo)
+            isCheckKnown = true
+        }
+    }
+
+    private func verdict(of check: ScanStore.LastCheck) -> ScanReport.Verdict? {
+        if case .current(let report) = check { report.verdict } else { nil }
+    }
+
+    @ViewBuilder private func explanation(of check: ScanStore.LastCheck) -> some View {
+        switch check {
+        case .current(let report):
+            Label(report.verdict.title, systemImage: report.verdict.icon).fontWeight(.semibold).foregroundStyle(report.verdict.color)
+            Text("app.checkedCode \(offer.version)")
+            Text("app.warning")
+        case .none: caution("app.unchecked")
+        case .codeChanged: caution("scan.outdated")
+        case .settingsChanged: caution("app.otherSettings")
+        case .unknown: caution("app.unconfirmed")
+        }
+    }
+
+    @ViewBuilder private func caution(_ reason: LocalizedStringKey) -> some View {
+        Label(reason, systemImage: "exclamationmark.shield").fontWeight(.semibold).foregroundStyle(Theme.amber)
+        Text("app.responsibility")
     }
 }

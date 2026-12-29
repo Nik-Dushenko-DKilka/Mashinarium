@@ -9,12 +9,22 @@ final class ScanStore: ObservableObject {
         case step(Int, of: Int, String)
     }
 
+    /// What the last check is worth now.
+    enum LastCheck: Equatable {
+        case none, codeChanged, settingsChanged
+        /// It could not be found out whether the code has changed.
+        case unknown
+        case current(ScanReport)
+    }
+
     @Published private(set) var status: ClaudeCode.Status?
     @Published private(set) var work: [Int: Work] = [:]
     @Published private(set) var reports: [Int: ScanReport] = [:]
     @Published private(set) var errors: [Int: ScanError] = [:]
     /// Projects whose code has changed since their report.
     @Published private(set) var outdated: Set<Int> = []
+    /// Projects whose report is known to describe their newest code.
+    @Published private var confirmed: Set<Int> = []
     /// Projects that were asked to be checked again although nothing has changed.
     @Published private(set) var unchanged: Set<Int> = []
 
@@ -37,18 +47,31 @@ final class ScanStore: ObservableObject {
         reports[repo.id] = try? JSONDecoder().decode(ScanReport.self, from: data)
     }
 
-    /// The report, unless the project has changed since then.
-    func currentReport(of repo: Repo) -> ScanReport? { outdated.contains(repo.id) ? nil : reports[repo.id] }
+    func lastCheck(of repo: Repo) -> LastCheck {
+        guard let report = reports[repo.id] else { return .none }
+        if outdated.contains(repo.id) { return .codeChanged }
+        guard hasCurrentSettings(report) else { return .settingsChanged }
+        return confirmed.contains(repo.id) ? .current(report) : .unknown
+    }
+
+    private func hasCurrentSettings(_ report: ScanReport) -> Bool { (report.settings ?? settings.fingerprint) == settings.fingerprint }
 
     /// Finds out whether the last report still describes the project's newest code.
     func refreshReport(of repo: Repo) async {
         loadReport(of: repo)
+        confirmed.remove(repo.id)
         guard reports[repo.id] != nil, let commit = try? await client.latestCommit(of: repo) else { return }
         compare(repo, with: commit)
     }
 
     private func compare(_ repo: Repo, with commit: String) {
-        if reports[repo.id]?.commit == commit { outdated.remove(repo.id) } else { outdated.insert(repo.id) }
+        if reports[repo.id]?.commit == commit {
+            outdated.remove(repo.id)
+            confirmed.insert(repo.id)
+        } else {
+            outdated.insert(repo.id)
+            confirmed.remove(repo.id)
+        }
     }
 
     /// Checks the newest code. When neither it nor the settings have changed, the last report is still the answer.
@@ -76,7 +99,7 @@ final class ScanStore: ObservableObject {
         if let report = reports[repo.id] {
             let commit = try await client.latestCommit(of: repo)
             compare(repo, with: commit)
-            if report.commit == commit, report.settings ?? settings.fingerprint == settings.fingerprint {
+            if report.commit == commit, hasCurrentSettings(report) {
                 unchanged.insert(repo.id)
                 return
             }
@@ -101,7 +124,7 @@ final class ScanStore: ObservableObject {
         }
         let report = ScanReport(commit: code.commit, date: Date(), answer: answer, settings: fingerprint)
         reports[repo.id] = report
-        outdated.remove(repo.id)
+        compare(repo, with: code.commit)
         try? files.createDirectory(at: Self.file(for: repo).deletingLastPathComponent(), withIntermediateDirectories: true)
         try? JSONEncoder().encode(report).write(to: Self.file(for: repo), options: .atomic)
     }

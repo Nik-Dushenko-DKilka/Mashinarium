@@ -23,7 +23,8 @@ final class AppsStore: ObservableObject {
     @Published private(set) var installed: [InstalledApp] = []
     /// What is happening now, by project.
     @Published private(set) var work: [Int: Work] = [:]
-    @Published private(set) var offer: Offer?
+    /// They are answered one after another, so a new one never takes the place of the one being read.
+    @Published private var offers: [Offer] = []
     @Published private(set) var failure: Failure?
 
     private let url = URL.applicationSupportDirectory.appending(path: "Mashinarium/apps.json")
@@ -45,10 +46,13 @@ final class AppsStore: ObservableObject {
         installed = (known ?? []).filter(\.exists)
     }
 
+    var offer: Offer? { offers.first }
+
     func app(of repo: Repo) -> InstalledApp? { installed.first { $0.repoID == repo.id } }
 
     /// Starts the app; when it is not installed yet, finds it and asks for permission first.
     func run(_ repo: Repo) {
+        guard !offers.contains(where: { $0.repo.id == repo.id }) else { return }
         if let app = app(of: repo), app.exists {
             perform(repo, .looking) { [self] in try await launch(app) }
         } else {
@@ -57,14 +61,14 @@ final class AppsStore: ObservableObject {
                     throw AppError.noApp
                 }
                 try Task.checkCancellation()
-                offer = Offer(repo: repo, version: release.tagName, asset: asset)
+                offers.append(Offer(repo: repo, version: release.tagName, asset: asset))
             }
         }
     }
 
     func acceptOffer() {
         guard let offer else { return }
-        self.offer = nil
+        declineOffer()
         let id = offer.repo.id
         perform(offer.repo, .downloading(0)) { [self] in
             let app = try await installer.install(offer.asset, version: offer.version, repoID: id) { step in
@@ -75,7 +79,7 @@ final class AppsStore: ObservableObject {
         }
     }
 
-    func declineOffer() { offer = nil }
+    func declineOffer() { if !offers.isEmpty { offers.removeFirst() } }
     func dismissFailure() { failure = nil }
     func stop(_ repo: Repo) { tasks[repo.id]?.cancel() }
 

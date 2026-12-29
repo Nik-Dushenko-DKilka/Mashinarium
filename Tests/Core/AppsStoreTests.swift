@@ -69,6 +69,21 @@ struct AppsStoreTests {
         #expect(store.offer == nil && store.work.isEmpty && store.installed.isEmpty)
     }
 
+    @Test func aSecondOfferWaitsForTheFirstAnswer() async throws {
+        SampleApp.publish(try SampleApp.archive())
+        let store = makeStore()
+        for id in [1, 2, 1] {
+            store.run(Samples.repo(id))
+            await finish(store)
+            #expect(store.offer?.repo.id == 1)
+        }
+        store.acceptOffer()
+        #expect(store.offer?.repo.id == 2 && store.work[2] == nil)
+        await finish(store)
+        store.declineOffer()
+        #expect(store.offer == nil && store.installed.map(\.repoID) == [1])
+    }
+
     @Test func theDownloadCanBeStopped() async throws {
         SampleApp.publish(try SampleApp.archive(), isDownloadHeld: true)
         let store = makeStore()
