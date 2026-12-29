@@ -17,7 +17,9 @@ struct TranslationTests {
         var keys: Set<String> = []
         for case let file as URL in files where file.pathExtension == "swift" {
             let code = try String(contentsOf: file, encoding: .utf8)
-            for match in code.matches(of: #/"((?:sidebar|menu|discover|search|list|saved|project|error|viewer|app)\.[A-Za-z]+)( \\\()?/#) {
+            for match in code.matches(
+                of: #/"((?:sidebar|menu|discover|search|list|saved|project|error|viewer|app|settings|scan)\.[A-Za-z]+)( \\\()?/#)
+            {
                 let key = String(match.1)
                 keys.insert(match.2 == nil ? key : key + (key == "project.commits" ? " %lld" : " %@"))
             }
