@@ -117,7 +117,11 @@
 "app.warning" = "This app comes straight from its author. Mashinarium checks only that the file is complete, not what the app does. It can reach your files like any other program. Install it only if you trust the author.";
 "app.unchecked" = "This project has not been checked for viruses";
 "app.responsibility" = "Installation without a current check is at the user’s own risk. By continuing, the user confirms that they understand the possible risks and accept responsibility for the consequences. A check before installation is recommended.";
-"app.confirm" = "Yes, install";
+"app.comparing" = "Looking whether the last check is still valid…";
+"app.otherSettings" = "The settings of the check have changed since the last one";
+"app.unconfirmed" = "GitHub did not answer, so the last check may be out of date";
+"app.checkedCode %@" = "The check read the project’s newest code. The app comes from release %@ and may have been built from different code.";
+"app.confirm" = "Yes, install and run";
 "app.cancel" = "Cancel";
 "app.understood" = "OK";
 "app.failed %@" = "%@ did not work out";
@@ -125,7 +129,7 @@
 "app.damaged" = "The downloaded file did not pass the check, so nothing was installed. It may be damaged, replaced or unsigned.";
 "app.needsSystem %@" = "This app needs macOS %@ or newer.";
 "app.cannotStore" = "The app could not be saved. Check the free space on your disk.";
-"app.cannotOpen" = "The app is installed, but macOS could not open it.";
+"app.cannotOpen" = "The app is installed, but macOS could not open it. If macOS blocked it and you trust the author, allow it in System Settings → Privacy & Security.";
 "app.cannotDelete" = "The app could not be moved to the Trash.";
 
 /* Settings */

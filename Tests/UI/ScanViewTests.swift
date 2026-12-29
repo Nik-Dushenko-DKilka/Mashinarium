@@ -40,13 +40,14 @@ struct ScanViewTests {
         try await screen.hover("project-1,")
         await screen.press("Install and run")  // on the tile, so no page is open yet
         await screen.waitFor("Install project-1?")
-        #expect(screen.button("Cancel") != nil && screen.button("Yes, install") != nil)
+        #expect(screen.button("Cancel") != nil && screen.button("Yes, install and run") != nil)
         await screen.press("Check for viruses")
         await eventually("the page shows the report", within: 10) { screen.shows("Nothing suspicious found") }
         #expect(screen.shows("Back to list") && !FakeGitHub.allURLs.contains(SampleApp.link))
 
         await screen.press("Install")
         await screen.waitFor("Install project-1?")
+        await screen.waitFor("The app comes from release v1.2")
         #expect(screen.shows("Nothing suspicious found") && !screen.shows("accept responsibility"))
         #expect(screen.button("Check for viruses") == nil, "a current check needs no other one")
         await screen.press("Cancel")
@@ -55,6 +56,28 @@ struct ScanViewTests {
         await screen.press("Install")
         await screen.waitFor("The project has changed since the last check")
         #expect(screen.shows("accept responsibility"))
+    }
+
+    @Test func theNextQuestionLooksAtItsOwnCheck() async throws {
+        try claude.reply("Just a clock.")
+        let scans = ScanStore(claude: claude.tool)
+        scans.scan(Samples.repo())
+        await eventually("the check ends", within: 10) { scans.work.isEmpty }
+        let release = FakeGitHub.Reply.json(SampleApp.releaseJSON(try SampleApp.archive()))
+        FakeGitHub.answer { $0.path().hasSuffix("/latest") ? release : .offline }
+        let apps = AppsStore { _ in }
+        for id in [2, 1] {
+            apps.run(Samples.repo(id))
+            await eventually("the offer is ready") { apps.work.isEmpty }
+        }
+        let screen = Screen(RootView(apps: apps, scans: scans))
+        defer { screen.close() }
+        await screen.waitFor("Install project-2?")
+        await screen.waitFor("has not been checked for viruses")
+        await screen.press("Cancel")
+        await screen.waitFor("Install project-1?")
+        await screen.waitFor("the last check may be out of date")
+        #expect(screen.shows("accept responsibility") && !screen.shows("Nothing suspicious found"))
     }
 
     @Test func anUnchangedProjectShowsTheSavedResult() async throws {

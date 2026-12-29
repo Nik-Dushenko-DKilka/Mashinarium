@@ -1,3 +1,4 @@
+import CoreServices
 import CryptoKit
 import Foundation
 
@@ -24,6 +25,7 @@ struct AppInstaller {
 
         onStep(.unpacking)
         try Self.check(archive, against: asset.digest)
+        try Self.quarantine(archive, from: asset.browserDownloadUrl)
         let unpacked = workshop.appending(path: "unpacked")
         guard Self.run("/usr/bin/ditto", "-x", "-k", archive.path, unpacked.path) else { throw AppError.damaged }
         let app = try Self.findApp(in: unpacked)
@@ -47,6 +49,18 @@ struct AppInstaller {
         guard let data = try? Data(contentsOf: archive, options: .mappedIfSafe) else { throw AppError.damaged }
         let actual = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
         guard digest == "sha256:" + actual else { throw AppError.damaged }
+    }
+
+    /// Marks the archive as downloaded, as browsers do. Unpacking passes the mark on, so macOS checks the app before its first start.
+    private static func quarantine(_ archive: URL, from source: URL) throws {
+        var archive = archive
+        var values = URLResourceValues()
+        values.quarantineProperties = [
+            kLSQuarantineTypeKey as String: kLSQuarantineTypeWebDownload as String,
+            kLSQuarantineAgentNameKey as String: "Mashinarium",
+            kLSQuarantineDataURLKey as String: source,
+        ]
+        do { try archive.setResourceValues(values) } catch { throw AppError.cannotStore }
     }
 
     /// The app lies at the top of the archive or in its only folder.

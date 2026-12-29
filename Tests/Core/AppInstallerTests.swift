@@ -28,6 +28,13 @@ struct AppInstallerTests {
         #expect(Sandbox.files(in: InstalledApp.folder(for: 1)) == ["New.app"])
     }
 
+    @Test func macOSChecksTheAppBeforeItsFirstStart() async throws {
+        let app = try await install(SampleApp.archive())
+        for file in [app.url, app.url.appending(path: "Contents/MacOS/Tool")] {
+            #expect(try file.resourceValues(forKeys: [.quarantinePropertiesKey]).quarantineProperties != nil, "\(file.lastPathComponent)")
+        }
+    }
+
     @Test func aReplacedFileIsRefused() async throws {
         let archive = try SampleApp.archive()
         await #expect(throws: AppError.damaged) { try await install(archive, digest: SampleApp.digest(Data("other".utf8))) }

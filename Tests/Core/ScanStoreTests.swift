@@ -102,10 +102,34 @@ struct ScanStoreTests {
 
         try SampleCode.publish(commit: "fedcba0987654321")
         await store.refreshReport(of: repo)
-        #expect(store.outdated == [1] && store.currentReport(of: repo) == nil && store.reports[1] != nil)
+        #expect(store.outdated == [1] && store.lastCheck(of: repo) == .codeChanged && store.reports[1] != nil)
         await scan(store)
         #expect(claude.requestCount == 12 && store.outdated.isEmpty)
-        #expect(store.currentReport(of: repo)?.commit == "fedcba0987654321")
+        let report = try #require(store.reports[1])
+        #expect(report.commit == "fedcba0987654321" && store.lastCheck(of: repo) == .current(report))
+    }
+
+    @Test func aReportCountsOnlyWhileItIsKnownToBeCurrent() async throws {
+        try claude.reply("Fine")
+        let first = ScanStore(claude: claude.tool)
+        #expect(first.lastCheck(of: repo) == .none)
+        await scan(first)
+        let report = try #require(first.reports[1])
+
+        let store = ScanStore(claude: claude.tool)
+        await store.refreshReport(of: repo)
+        #expect(store.lastCheck(of: repo) == .current(report))
+        for reply in [FakeGitHub.Reply.offline, .status(403)] {
+            FakeGitHub.answer { _ in reply }
+            await store.refreshReport(of: repo)
+            #expect(store.lastCheck(of: repo) == .unknown)
+        }
+        try SampleCode.publish()
+        await store.refreshReport(of: repo)
+        store.settings.model = .haiku
+        #expect(store.lastCheck(of: repo) == .settingsChanged)
+        store.settings.model = .sonnet
+        #expect(store.lastCheck(of: repo) == .current(report))
     }
 
     @Test func withoutClaudeCodeNothingIsDownloaded() async {

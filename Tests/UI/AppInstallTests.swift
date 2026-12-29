@@ -30,11 +30,12 @@ struct AppInstallTests {
         defer { screen.close() }
         await screen.press("Install")
         await screen.waitFor("Install project-1?")
+        await screen.waitFor("has not been checked for viruses")
         #expect(
             screen.shows("alice/project-1, v1.2,") && screen.shows("has not been checked for viruses")
                 && screen.shows("accept responsibility"))
         #expect(!screen.shows("Back to list"), "the page rests while the question is open")
-        await screen.press("Yes, install")
+        await screen.press("Yes, install and run")
         await eventually("the app starts", within: 10) { opened.urls.count == 1 }
         await screen.waitFor("Installed, v1.2")
         await screen.press("Run project")
@@ -58,7 +59,7 @@ struct AppInstallTests {
         let screen = try await openProject(archive: SampleApp.archive(), isDownloadHeld: true)
         defer { screen.close() }
         await screen.press("Install")
-        await screen.press("Yes, install")
+        await screen.press("Yes, install and run")
         await screen.waitFor("Downloading, 0%")
         await screen.press("Stop")
         await screen.waitUntilGone("Downloading")
@@ -69,7 +70,7 @@ struct AppInstallTests {
         let screen = try await openProject(archive: Data("not an app".utf8))
         defer { screen.close() }
         await screen.press("Install")
-        await screen.press("Yes, install")
+        await screen.press("Yes, install and run")
         await screen.waitFor("project-1 did not work out")
         #expect(screen.shows("did not pass the check"))
         await screen.press("OK")
