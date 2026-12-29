@@ -13,6 +13,7 @@ struct MainArea: View {
             switch selection {
             case .discover: withProjectPage { DiscoverView(store: popular, onSearch: { selection = .search }, onOpen: open) }
             case .saved: withProjectPage { SavedView(onOpen: open) }
+            case .settings: SettingsView()
             case .search: withProjectPage { SearchView(store: search, onOpen: open) }
             }
         }

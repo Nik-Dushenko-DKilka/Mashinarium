@@ -5,7 +5,15 @@ struct RootView: View {
     @State private var gallery: ImageGallery?
     @StateObject private var apps: AppsStore
 
-    init(apps: @autoclosure @escaping @MainActor () -> AppsStore = AppsStore()) { _apps = StateObject(wrappedValue: apps()) }
+    @StateObject private var scans: ScanStore
+
+    init(
+        apps: @autoclosure @escaping @MainActor () -> AppsStore = AppsStore(),
+        scans: @autoclosure @escaping @MainActor () -> ScanStore = ScanStore()
+    ) {
+        _apps = StateObject(wrappedValue: apps())
+        _scans = StateObject(wrappedValue: scans())
+    }
 
     var body: some View {
         HStack(spacing: 0) {
@@ -16,6 +24,7 @@ struct RootView: View {
                 .frame(width: 1)
             MainArea(selection: $selection)
         }
+        .environment(\.openSettings) { selection = .settings }
         .environment(\.openGallery) { gallery = $0 }
         .environmentObject(apps)
         // Everything below rests, so Esc closes what is on top and not the project.
@@ -26,12 +35,15 @@ struct RootView: View {
                 ImageViewer(gallery: gallery) { self.gallery = nil }
                     .transition(.opacity)
             } else if hasDialog {
-                AppDialog(apps: apps).transition(.opacity)
+                AppDialog(apps: apps, report: apps.offer.flatMap { scans.reports[$0.repo.id] })
+                    .onAppear { if let repo = apps.offer?.repo { scans.loadReport(of: repo) } }
+                    .transition(.opacity)
             }
         }
         .animation(.easeOut(duration: 0.15), value: isCovered)
         .background(Theme.background)
         .ignoresSafeArea()
+        .environmentObject(scans)
     }
 
     private var hasDialog: Bool { apps.offer != nil || apps.failure != nil }

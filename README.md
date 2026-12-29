@@ -12,12 +12,15 @@ The app is in early development.
 - **Search** looks through all public projects on GitHub while you type, by name, description, `#topic` or `@author`. Results can be narrowed by language, stars and age, and sorted by stars, forks or last update.
 - **Project pages** collect the essentials: a short digest of the README, pictures, stars, contributors, languages and the latest release. A click on a picture enlarges it, and the arrow keys lead to the others.
 - **Installing and running.** If the author attached a zip archive with a ready Mac app to the latest release, one click installs, starts or deletes it. Mashinarium asks for permission first, then checks the checksum, the signature and the macOS version the app needs.
+- **Security check.** With your own [Claude Code](https://code.claude.com/docs/en/setup) installed and signed in, Mashinarium can have a project's code read for signs of malware, step by step, and shows the findings in plain words. The steps and their instructions can be edited in the settings. It is a help, not a guarantee.
 - **Saved** keeps the projects you want to come back to.
 - The interface follows the system language: English or Ukrainian.
 
 ## Privacy
 
 The app needs no account and asks for no password or token. It reads public data from GitHub and loads the pictures a project shows in its README, wherever they are hosted. Saved projects, recent searches and the cache stay on your Mac. Installed apps live in `~/Library/Application Support/Mashinarium/Apps`. Mashinarium does not check what they do, so install only those whose author you trust.
+
+A security check runs only when you ask for it. It sends the project's code to Anthropic through your Claude Code and uses the limits of your account. Claude Code may only read the downloaded copy, and Mashinarium never sees your password or keys.
 
 GitHub limits requests without an account to 60 an hour, and searches to 10 a minute. The app caches what it has loaded and tells you when a limit is reached.
 

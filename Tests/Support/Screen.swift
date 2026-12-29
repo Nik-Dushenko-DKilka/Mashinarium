@@ -14,9 +14,11 @@ final class Screen {
             contentRect: NSRect(x: 0, y: 0, width: width, height: height),
             styleMask: [.borderless], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
+        let scans = ScanStore(claude: ClaudeCode(candidates: []))  // the tests never start the real one
         let view =
             content
             .environmentObject(AppsStore(open: { _ in }))  // a view may bring its own
+            .environmentObject(scans)
             .environment(\.locale, Locale(identifier: language))
             .environment(
                 \.openURL,

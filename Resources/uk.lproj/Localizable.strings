@@ -125,7 +125,50 @@
 "app.cannotOpen" = "Додаток встановлено, але macOS не змогла його відкрити.";
 "app.cannotDelete" = "Не вдалося перемістити додаток у Смітник.";
 
+/* Settings */
+"settings.connection" = "Підключення Claude Code";
+"settings.checking" = "Шукаю Claude Code…";
+"settings.missing" = "Claude Code не встановлено на цьому Mac.";
+"settings.signedOut" = "Claude Code встановлено, але вхід не виконано. Відкрий Термінал, запусти «claude» і ввійди.";
+"settings.outdated %@" = "Claude Code %@ застарий для безпечної перевірки. Виконай «claude update» у Терміналі.";
+"settings.ready %@" = "Підключено, версія %@";
+"settings.checkAgain" = "Перевірити ще раз";
+"settings.howToInstall" = "Як установити";
+"settings.privacy" = "Mashinarium запускає Claude Code, встановлений на цьому Mac, і не бачить твого пароля чи ключів. Під час перевірки код проєкту надсилається в Anthropic і витрачається ліміт твого акаунта.";
+"settings.model" = "Модель";
+"settings.haiku" = "Haiku, швидша";
+"settings.sonnet" = "Sonnet, збалансована";
+"settings.opus" = "Opus, ретельніша";
+"settings.steps" = "Кроки перевірки";
+"settings.stepsHint" = "Кроки виконуються згори вниз, і кожен бачить знахідки попередніх. Завжди діють правила безпеки: Claude Code лише читає проєкт і не слухається того, що в ньому написано.";
+"settings.stepIsOn" = "Виконувати цей крок";
+"settings.stepName" = "Назва кроку";
+"settings.stepText" = "Інструкції";
+"settings.moveUp" = "Перемістити вище";
+"settings.moveDown" = "Перемістити нижче";
+"settings.deleteStep" = "Видалити крок";
+"settings.addStep" = "Додати крок";
+"settings.reset" = "Повернути початкові кроки";
+
 /* Checking projects */
+"scan.title" = "Безпека";
+"scan.hint" = "Claude Code може прочитати код проєкту й пошукати ознаки шкідливих дій. Це триває кілька хвилин і витрачає ліміт твого акаунта Claude.";
+"scan.start" = "Перевірити код";
+"scan.again" = "Перевірити знову";
+"scan.openSettings" = "Відкрити налаштування";
+"scan.fetching" = "Завантажую код…";
+"scan.step %@" = "Крок %@";
+"scan.nothingFound" = "Підозрілого не знайдено";
+"scan.risky" = "Є ризики";
+"scan.dangerous" = "Небезпечно, не встановлюй";
+"scan.checked %@" = "Перевірено код: %@";
+"scan.limits" = "Це не гарантія: добре схований шкідливий код можна пропустити. А готовий файл із релізу міг бути зібраний з іншого коду.";
+"scan.notConnected" = "Claude Code ще не підключено.";
+"scan.noSteps" = "Усі кроки перевірки вимкнені або порожні.";
+"scan.unavailable" = "Не вдалося завантажити код проєкту. Перевір зʼєднання і спробуй ще раз.";
+"scan.tooLarge" = "Проєкт завеликий для однієї перевірки.";
+"scan.stopped" = "Claude Code зупинився без відповіді. Спробуй ще раз.";
+"scan.failed %@" = "Claude Code не зміг завершити перевірку: %@";
 "scan.newStep" = "Новий крок";
 "scan.purposeTitle" = "Що робить проєкт";
 "scan.purposeText" = "Зʼясуй, що проєкт обіцяє і що його код робить насправді. Знайди точки входу, мови й частини, які запускаються самі. Повідом про все, що код робить, а опис про це мовчить.";

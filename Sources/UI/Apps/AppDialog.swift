@@ -3,6 +3,8 @@ import SwiftUI
 /// Asks for permission to install an app, or tells why something did not work.
 struct AppDialog: View {
     @ObservedObject var apps: AppsStore
+    /// The last check of the offered project, if there was one.
+    var report: ScanReport?
 
     var body: some View {
         ZStack {
@@ -21,6 +23,9 @@ struct AppDialog: View {
                     title("app.ask \(offer.repo.name)")
                     Text(verbatim: "\(offer.repo.fullName), \(offer.version), \(offer.asset.size.formatted(.byteCount(style: .file)))")
                         .foregroundStyle(Theme.light)
+                    if let verdict = report?.verdict, verdict != .nothingFound {
+                        Label(verdict.title, systemImage: verdict.icon).fontWeight(.semibold).foregroundStyle(verdict.color)
+                    }
                     Text("app.warning")
                     HStack(spacing: 10) {
                         Spacer()
