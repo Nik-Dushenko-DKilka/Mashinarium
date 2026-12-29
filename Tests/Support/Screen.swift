@@ -100,8 +100,14 @@ final class Screen {
     }
 
     /// A real mouse click in the middle of an element.
-    func click(_ text: String) async throws {
-        let point = try #require(center(text))
+    func click(_ text: String) async throws { try await click(at: #require(center(text))) }
+
+    /// Counted from the top left corner.
+    func click(x: CGFloat, y: CGFloat) async throws {
+        try await click(at: NSPoint(x: x, y: window.contentView!.bounds.height - y))
+    }
+
+    private func click(at point: NSPoint) async throws {
         // Only a window on the screen accepts clicks, so it is there for a moment, fully transparent.
         window.alphaValue = 0
         window.ignoresMouseEvents = true
@@ -118,11 +124,24 @@ final class Screen {
         await settle()
     }
 
-    func pressEscape() async {
+    enum Key {
+        case escape, left, right
+        fileprivate var event: (character: String, code: UInt16, flags: NSEvent.ModifierFlags) {
+            switch self {
+            case .escape: ("\u{1b}", 53, [])
+            case .left: ("\u{F702}", 123, [.numericPad, .function])
+            case .right: ("\u{F703}", 124, [.numericPad, .function])
+            }
+        }
+    }
+
+    func pressEscape() async { await press(.escape) }
+
+    func press(_ key: Key) async {
         let event = NSEvent.keyEvent(
-            with: .keyDown, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
-            windowNumber: window.windowNumber, context: nil, characters: "\u{1b}", charactersIgnoringModifiers: "\u{1b}",
-            isARepeat: false, keyCode: 53)!
+            with: .keyDown, location: .zero, modifierFlags: key.event.flags, timestamp: ProcessInfo.processInfo.systemUptime,
+            windowNumber: window.windowNumber, context: nil, characters: key.event.character,
+            charactersIgnoringModifiers: key.event.character, isARepeat: false, keyCode: key.event.code)!
         _ = window.performKeyEquivalent(with: event)
         await settle()
     }

@@ -95,3 +95,10 @@
 "error.rateLimited" = "GitHub's request limit has been reached. Try again in a few minutes.";
 "error.unavailable" = "Couldn't load projects from GitHub. Check your connection and try again.";
 "error.project" = "Some project details couldn't be loaded.";
+
+/* Image viewer */
+"viewer.open %@" = "Enlarge image %@";
+"viewer.previous" = "Previous image";
+"viewer.next" = "Next image";
+"viewer.close" = "Close";
+"viewer.failed" = "This image couldn't be loaded";

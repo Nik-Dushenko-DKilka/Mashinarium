@@ -26,9 +26,7 @@ struct ProjectAbout: View {
             }
             if let images = readme?.images, !images.isEmpty {
                 ProjectSection(title: "project.screenshots") {
-                    VStack(alignment: .leading, spacing: 12) {
-                        ForEach(images, id: \.self) { ProjectScreenshot(url: $0) }
-                    }
+                    ProjectScreenshots(urls: images)
                 }
             }
         }
