@@ -34,6 +34,7 @@ struct ProjectView: View {
     private func content(isWide: Bool) -> some View {
         VStack(alignment: .leading, spacing: 24) {
             ProjectHeader(repo: repo, onSearch: onSearch)
+            ProjectApp(repo: repo, details: store.details)
             ProjectStats(repo: repo, watchers: store.details?.watchersCount)
             if let error = store.error { notice(for: error) }
             if isWide {

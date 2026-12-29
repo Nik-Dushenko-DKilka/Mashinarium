@@ -70,7 +70,8 @@ enum Samples {
         switch url.path() {
         case let path where path.hasSuffix("/contributors"): .json((1...3).map { personJSON($0) })
         case let path where path.hasSuffix("/languages"): .json(["Swift": 750, "C": 250])
-        case let path where path.hasSuffix("/releases/latest"): .json(["tag_name": "v1.2", "published_at": "2025-06-15T15:06:40Z"])
+        case let path where path.hasSuffix("/releases/latest"):
+            .json(["tag_name": "v1.2", "published_at": "2025-06-15T15:06:40Z", "assets": []])
         case let path where path.hasSuffix("/README.md"): .text(readme)
         case let path where path.hasPrefix("/repos/"): .json(["subscribers_count": 42])
         default: .status(404)

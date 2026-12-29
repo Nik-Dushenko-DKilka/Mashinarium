@@ -102,3 +102,25 @@
 "viewer.next" = "Next image";
 "viewer.close" = "Close";
 "viewer.failed" = "This image couldn't be loaded";
+
+/* Installing and starting apps */
+"app.install" = "Install";
+"app.installAndRun" = "Install and run";
+"app.stop" = "Stop";
+"app.delete" = "Move to Trash";
+"app.version %@" = "Installed, %@";
+"app.none" = "The author has not published a ready Mac app that Mashinarium can install.";
+"app.looking" = "Looking for the app…";
+"app.downloading %@" = "Downloading, %@";
+"app.unpacking" = "Checking and installing…";
+"app.ask %@" = "Install %@?";
+"app.warning" = "This app comes straight from its author. Mashinarium checks only that the file is complete, not what the app does. It can reach your files like any other program. Install it only if you trust the author.";
+"app.cancel" = "Cancel";
+"app.understood" = "OK";
+"app.failed %@" = "%@ did not work out";
+"app.unavailable" = "GitHub could not be reached. Check your connection and try again.";
+"app.damaged" = "The downloaded file did not pass the check, so nothing was installed. It may be damaged, replaced or unsigned.";
+"app.needsSystem %@" = "This app needs macOS %@ or newer.";
+"app.cannotStore" = "The app could not be saved. Check the free space on your disk.";
+"app.cannotOpen" = "The app is installed, but macOS could not open it.";
+"app.cannotDelete" = "The app could not be moved to the Trash.";

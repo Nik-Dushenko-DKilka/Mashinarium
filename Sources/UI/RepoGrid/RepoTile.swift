@@ -4,13 +4,14 @@ import SwiftUI
 struct RepoTile: View {
     let repo: Repo
     let action: () -> Void
+    @EnvironmentObject private var apps: AppsStore
     @State private var isHovered = false
 
     var body: some View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: 12) {
                 heading
-                    .padding(.trailing, isHovered ? RunButton.size + 10 : 0)
+                    .padding(.trailing, showsRunButton ? RunButton.size + 10 : 0)
                 Text(repo.description ?? "")
                     .foregroundStyle(Theme.text.opacity(0.8))
                     .lineLimit(5)
@@ -31,8 +32,8 @@ struct RepoTile: View {
         .buttonStyle(.plain)
         .help(Text(verbatim: repo.description ?? repo.name))
         .overlay(alignment: .topTrailing) {
-            if isHovered {
-                RunButton()
+            if showsRunButton {
+                RunButton(repo: repo)
                     .padding(.top, 21.5)  // centered on the avatar
                     .padding(.trailing, 16)
                     .transition(.opacity)
@@ -45,6 +46,9 @@ struct RepoTile: View {
             withAnimation(.easeOut(duration: 0.2)) { isHovered = hovering }
         }
     }
+
+    /// The progress stays visible when the pointer moves on.
+    private var showsRunButton: Bool { isHovered || apps.work[repo.id] != nil }
 
     private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: 14) }
 

@@ -16,6 +16,7 @@ final class Screen {
         window.isReleasedWhenClosed = false
         let view =
             content
+            .environmentObject(AppsStore(open: { _ in }))  // a view may bring its own
             .environment(\.locale, Locale(identifier: language))
             .environment(
                 \.openURL,
