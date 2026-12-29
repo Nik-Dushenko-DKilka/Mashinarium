@@ -6,9 +6,9 @@ import Testing
 struct ScanSettingsTests {
     init() { Sandbox.reset() }
 
-    @Test func startsWithFourWrittenSteps() {
+    @Test func startsWithWrittenSteps() {
         let settings = ScanSettings()
-        #expect(settings.steps.count == 4 && settings.usableSteps.count == 4 && settings.model == .sonnet)
+        #expect(settings.steps.count == 6 && settings.usableSteps.count == 6 && settings.model == .sonnet)
         #expect(settings.steps.allSatisfy { $0.instructions.count > 100 }, "the texts are translated")
     }
 
@@ -24,14 +24,14 @@ struct ScanSettingsTests {
     }
 
     @Test func stepsCanBeAddedMovedAndDeleted() {
-        let settings = ScanSettings(), first = settings.steps[0], last = settings.steps[3]
+        let settings = ScanSettings(), first = settings.steps[0], last = settings.steps[5]
         settings.move(first, by: 1)
         #expect(settings.steps[1] == first)
         settings.move(last, by: 1)  // nowhere to go
-        #expect(settings.steps[3] == last)
+        #expect(settings.steps[5] == last)
         settings.remove(first)
-        #expect(settings.steps.count == 3 && !settings.steps.contains(first))
+        #expect(settings.steps.count == 5 && !settings.steps.contains(first))
         settings.addStep()
-        #expect(settings.steps.count == 4 && settings.usableSteps.count == 3, "a step without instructions is skipped")
+        #expect(settings.steps.count == 6 && settings.usableSteps.count == 5, "a step without instructions is skipped")
     }
 }

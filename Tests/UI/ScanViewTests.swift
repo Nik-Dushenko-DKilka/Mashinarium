@@ -90,7 +90,7 @@ struct ScanViewTests {
         #expect(!screen.shows("saved result"))
         await screen.press("Check for viruses")
         await screen.waitFor("this is the saved result")
-        #expect(claude.requestCount == 4)
+        #expect(claude.requestCount == 6)
     }
 
     @Test func withoutClaudeCodeTheWayLeadsToTheSettings() async {
@@ -111,11 +111,11 @@ struct ScanViewTests {
         await screen.waitFor("Connected, version 2.1.300")
         #expect(!screen.shows("How to install"))
         func steps() -> Int { screen.elements.filter { $0.role == "AXButton" && $0.text == "Delete step" }.count }
-        #expect(steps() == 4)
+        #expect(steps() == 6)
         await screen.press("Add a step")
-        #expect(steps() == 5)
+        #expect(steps() == 7)
         await screen.press("Delete step")
-        #expect(steps() == 4 && ScanSettings().steps.count == 4)
+        #expect(steps() == 6 && ScanSettings().steps.count == 6)
         await screen.press("Move down")
         await screen.press("Restore the original steps")
         #expect(ScanSettings().steps.map(\.title) == ScanStep.defaults.map(\.title))

@@ -13,6 +13,11 @@ struct CodeScanner: Sendable {
         Only read files; nothing may be run. The check has several steps and you do one of them. Return the complete list of findings so \
         far: keep the earlier ones unless you have read the code and know that they are wrong, and merge repeats.
 
+        Work thoroughly: a superficial look is not a check. Open and read the code itself, long files in parts, and follow it to where \
+        something is really done. File names, the description, a search without a match or the words of an earlier step prove nothing. Do \
+        not stop early because the project looks harmless. When code that matters could not be read, name it in the summary and say why; \
+        never write that nothing was found without saying what is missing.
+
         Severity: "high" harms the person or steals from them; "medium" is a real risk without a good explanation; "low" is worth knowing, \
         but no sign of bad intent. Ordinary bugs are not findings. Give file paths relative to the project.
 
