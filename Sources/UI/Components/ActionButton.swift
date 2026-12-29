@@ -13,7 +13,7 @@ struct ActionButton: View {
         Button(action: action) {
             HStack(spacing: 7) {
                 if let icon { Image(systemName: icon).font(.system(size: 11, weight: .semibold)) }
-                Text(title).font(.system(size: 13, weight: .medium))
+                Text(title).font(.system(size: 13, weight: .medium)).fixedSize()
             }
             .foregroundStyle(isMain ? Theme.green : Theme.text)
             .padding(.horizontal, 14)

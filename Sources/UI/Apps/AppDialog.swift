@@ -3,8 +3,10 @@ import SwiftUI
 /// Asks for permission to install an app, or tells why something did not work.
 struct AppDialog: View {
     @ObservedObject var apps: AppsStore
-    /// The last check of the offered project, if there was one.
-    var report: ScanReport?
+    @ObservedObject var scans: ScanStore
+    let onCheck: (Repo) -> Void
+    /// Installing waits until it is known whether the last check is still valid.
+    @State private var isReportKnown = false
 
     var body: some View {
         ZStack {
@@ -23,14 +25,34 @@ struct AppDialog: View {
                     title("app.ask \(offer.repo.name)")
                     Text(verbatim: "\(offer.repo.fullName), \(offer.version), \(offer.asset.size.formatted(.byteCount(style: .file)))")
                         .foregroundStyle(Theme.light)
-                    if let verdict = report?.verdict, verdict != .nothingFound {
+                    let report = scans.currentReport(of: offer.repo)
+                    if let verdict = report?.verdict {
                         Label(verdict.title, systemImage: verdict.icon).fontWeight(.semibold).foregroundStyle(verdict.color)
+                        Text("app.warning")
+                    } else {
+                        Label(
+                            scans.reports[offer.repo.id] == nil ? "app.unchecked" : "scan.outdated", systemImage: "exclamationmark.shield"
+                        )
+                        .fontWeight(.semibold)
+                        .foregroundStyle(Theme.amber)
+                        Text("app.responsibility")
                     }
-                    Text("app.warning")
                     HStack(spacing: 10) {
                         Spacer()
                         ActionButton(title: "app.cancel", action: close).keyboardShortcut(.cancelAction)
-                        ActionButton(title: "app.installAndRun", isMain: true, action: apps.acceptOffer)
+                        if report == nil {
+                            ActionButton(title: "scan.start", isMain: true) {
+                                apps.declineOffer()
+                                onCheck(offer.repo)
+                            }
+                        }
+                        ActionButton(title: "app.confirm", isMain: report?.verdict == .nothingFound, action: apps.acceptOffer)
+                            .disabled(!isReportKnown)
+                            .opacity(isReportKnown ? 1 : 0.5)
+                    }
+                    .task {
+                        await scans.refreshReport(of: offer.repo)
+                        isReportKnown = true
                     }
                 }
             }
@@ -38,7 +60,7 @@ struct AppDialog: View {
             .lineSpacing(3)
             .foregroundStyle(Theme.text)
             .padding(22)
-            .frame(width: 420)
+            .frame(width: 490)
             .background(Theme.background, in: RoundedRectangle(cornerRadius: 14))
             .overlay { RoundedRectangle(cornerRadius: 14).strokeBorder(Theme.dark, lineWidth: 1) }
         }

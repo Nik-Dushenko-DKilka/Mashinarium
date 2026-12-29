@@ -22,19 +22,59 @@ struct ScanViewTests {
         let screen = openApp()
         defer { screen.close() }
         await screen.press("project-1,")
-        await screen.press("Check the code")
+        await screen.press("Check for viruses")
         await eventually("the report appears", within: 10) { screen.shows("Dangerous, do not install") }
         for text in ["It sends your keys away.", "A high thing", "Because", "main.sh:3", "abcdef1,", "This is not a guarantee"] {
             #expect(screen.shows(text), "\(text)")
         }
-        #expect(screen.button("Check again") != nil)
+        #expect(screen.button("Check for viruses") != nil)
+    }
+
+    @Test func theQuestionBeforeInstallingLeadsToTheCheck() async throws {
+        try claude.reply("Just a clock.", .low)
+        let release = FakeGitHub.Reply.json(SampleApp.releaseJSON(try SampleApp.archive()))
+        try SampleCode.publish(release: release)
+        let screen = openApp()
+        defer { screen.close() }
+        await screen.waitFor("project-1")
+        try await screen.hover("project-1,")
+        await screen.press("Install and run")  // on the tile, so no page is open yet
+        await screen.waitFor("Install project-1?")
+        #expect(screen.button("Cancel") != nil && screen.button("Yes, install") != nil)
+        await screen.press("Check for viruses")
+        await eventually("the page shows the report", within: 10) { screen.shows("Nothing suspicious found") }
+        #expect(screen.shows("Back to list") && !FakeGitHub.allURLs.contains(SampleApp.link))
+
+        await screen.press("Install")
+        await screen.waitFor("Install project-1?")
+        #expect(screen.shows("Nothing suspicious found") && !screen.shows("accept responsibility"))
+        #expect(screen.button("Check for viruses") == nil, "a current check needs no other one")
+        await screen.press("Cancel")
+
+        try SampleCode.publish(release: release, commit: "fedcba0987654321")
+        await screen.press("Install")
+        await screen.waitFor("The project has changed since the last check")
+        #expect(screen.shows("accept responsibility"))
+    }
+
+    @Test func anUnchangedProjectShowsTheSavedResult() async throws {
+        try claude.reply("Just a clock.")
+        let screen = openApp()
+        defer { screen.close() }
+        await screen.press("project-1,")
+        await screen.press("Check for viruses")
+        await eventually("the report appears", within: 10) { screen.shows("Just a clock.") }
+        #expect(!screen.shows("saved result"))
+        await screen.press("Check for viruses")
+        await screen.waitFor("this is the saved result")
+        #expect(claude.requestCount == 4)
     }
 
     @Test func withoutClaudeCodeTheWayLeadsToTheSettings() async {
         let screen = openApp(ClaudeCode(candidates: []))
         defer { screen.close() }
         await screen.press("project-1,")
-        await screen.press("Check the code")
+        await screen.press("Check for viruses")
         await screen.waitFor("Claude Code is not connected yet.")
         await screen.press("Open settings")
         await screen.waitFor("Claude Code is not installed on this Mac.")

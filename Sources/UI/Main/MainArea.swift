@@ -2,11 +2,10 @@ import SwiftUI
 
 struct MainArea: View {
     @Binding var selection: SidebarItem
+    @Binding var opened: [SidebarItem: Repo]
     @StateObject private var popular = PopularStore()
     @StateObject private var search = SearchStore()
     @StateObject private var saved = SavedStore()
-    /// Each menu section remembers its own open project.
-    @State private var opened: [SidebarItem: Repo] = [:]
 
     var body: some View {
         Group {
